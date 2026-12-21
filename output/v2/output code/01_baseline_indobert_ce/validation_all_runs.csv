@@ -1,0 +1,4 @@
+﻿alpha,warmup_ratio,seed,best_epoch,best_validation_macro_f1,training_time_sec,planned_steps,actual_steps,warmup_steps,checkpoint_path
+0.0,,42,3,0.9299651533415411,595.84592655,1500,1500,0,checkpoints/alpha_NA_warmup_NA_seed_42/model_state_dict.pt
+0.0,,123,3,0.9409228260854525,598.740402936,1500,1500,0,checkpoints/alpha_NA_warmup_NA_seed_123/model_state_dict.pt
+0.0,,2024,3,0.9590255749703177,598.611918288,1500,1500,0,checkpoints/alpha_NA_warmup_NA_seed_2024/model_state_dict.pt

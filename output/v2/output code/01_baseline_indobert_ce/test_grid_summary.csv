@@ -1,0 +1,2 @@
+﻿validation_rank,alpha,warmup_ratio,mean_validation_macro_f1,mean_test_macro_f1,std_test_macro_f1
+1,0.0,,0.9433045181324372,0.9333593044031834,0.009911597199768524

@@ -1,0 +1,8 @@
+{
+  "scenario": "04_indobert_supcon_warmup_decay",
+  "alpha": 0.3,
+  "warmup_ratio": 0.05,
+  "mean_validation_macro_f1": 0.9499873368843516,
+  "tie_break": "Mean Macro F1 validasi terbesar, SD sampel terkecil, alpha terkecil, warmup terkecil.",
+  "signature": "208e42ac83afdde8a16eb366e122f4b62e051bb98f1cbb03fcd4d241d52b0d3a"
+}

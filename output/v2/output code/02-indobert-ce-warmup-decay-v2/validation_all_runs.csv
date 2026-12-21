@@ -1,0 +1,10 @@
+﻿alpha,warmup_ratio,seed,best_epoch,best_validation_macro_f1,training_time_sec,planned_steps,actual_steps,warmup_steps,checkpoint_path
+0.0,0.05,42,3,0.9485071067687606,559.812424432,1500,1500,75,checkpoints/alpha_NA_warmup_0p05_seed_42/model_state_dict.pt
+0.0,0.05,123,3,0.9531198702871695,562.154464493,1500,1500,75,checkpoints/alpha_NA_warmup_0p05_seed_123/model_state_dict.pt
+0.0,0.05,2024,3,0.9454341713709612,561.9369544919998,1500,1500,75,checkpoints/alpha_NA_warmup_0p05_seed_2024/model_state_dict.pt
+0.0,0.1,42,3,0.950095761934921,561.9589913860002,1500,1500,150,checkpoints/alpha_NA_warmup_0p10_seed_42/model_state_dict.pt
+0.0,0.1,123,3,0.9519441017025558,561.5039597610003,1500,1500,150,checkpoints/alpha_NA_warmup_0p10_seed_123/model_state_dict.pt
+0.0,0.1,2024,3,0.9411158609458871,561.09704633,1500,1500,150,checkpoints/alpha_NA_warmup_0p10_seed_2024/model_state_dict.pt
+0.0,0.15,42,3,0.946070789255489,561.5872907729995,1500,1500,225,checkpoints/alpha_NA_warmup_0p15_seed_42/model_state_dict.pt
+0.0,0.15,123,3,0.9517341972106079,561.6780172999997,1500,1500,225,checkpoints/alpha_NA_warmup_0p15_seed_123/model_state_dict.pt
+0.0,0.15,2024,3,0.9511758820652618,561.2510290569999,1500,1500,225,checkpoints/alpha_NA_warmup_0p15_seed_2024/model_state_dict.pt

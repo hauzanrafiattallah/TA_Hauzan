@@ -1,0 +1,68 @@
+2026-11-24T08:44:19.725592+00:00 [02_indobert_ce_warmup_decay] alpha_NA_warmup_0p05_seed_42 mulai
+2026-11-24T08:47:32.715525+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p05_seed_42] epoch=1 train_loss=0.5342 validation_loss=0.2775 validation_macro_f1=0.9069 durasi=177.1s
+2026-11-24T08:47:33.361071+00:00 [alpha_NA_warmup_0p05_seed_42] checkpoint terbaik disimpan pada epoch 1
+2026-11-24T08:50:40.084198+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p05_seed_42] epoch=2 train_loss=0.1696 validation_loss=0.1546 validation_macro_f1=0.9389 durasi=179.5s
+2026-11-24T08:50:40.742004+00:00 [alpha_NA_warmup_0p05_seed_42] checkpoint terbaik disimpan pada epoch 2
+2026-11-24T08:53:47.534434+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p05_seed_42] epoch=3 train_loss=0.0807 validation_loss=0.1651 validation_macro_f1=0.9485 durasi=179.6s
+2026-11-24T08:53:48.207531+00:00 [alpha_NA_warmup_0p05_seed_42] checkpoint terbaik disimpan pada epoch 3
+2026-11-24T08:53:49.571060+00:00 [02_indobert_ce_warmup_decay] alpha_NA_warmup_0p05_seed_123 mulai
+2026-11-24T08:56:57.893575+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p05_seed_123] epoch=1 train_loss=0.5198 validation_loss=0.3153 validation_macro_f1=0.9008 durasi=179.7s
+2026-11-24T08:56:58.571585+00:00 [alpha_NA_warmup_0p05_seed_123] checkpoint terbaik disimpan pada epoch 1
+2026-11-24T09:00:05.039777+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p05_seed_123] epoch=2 train_loss=0.1807 validation_loss=0.2073 validation_macro_f1=0.9335 durasi=179.3s
+2026-11-24T09:00:05.699249+00:00 [alpha_NA_warmup_0p05_seed_123] checkpoint terbaik disimpan pada epoch 2
+2026-11-24T09:03:12.486788+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p05_seed_123] epoch=3 train_loss=0.0832 validation_loss=0.1901 validation_macro_f1=0.9531 durasi=179.6s
+2026-11-24T09:03:13.166504+00:00 [alpha_NA_warmup_0p05_seed_123] checkpoint terbaik disimpan pada epoch 3
+2026-11-24T09:03:14.518814+00:00 [02_indobert_ce_warmup_decay] alpha_NA_warmup_0p05_seed_2024 mulai
+2026-11-24T09:06:22.596460+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p05_seed_2024] epoch=1 train_loss=0.5318 validation_loss=0.2553 validation_macro_f1=0.8943 durasi=179.7s
+2026-11-24T09:06:23.258026+00:00 [alpha_NA_warmup_0p05_seed_2024] checkpoint terbaik disimpan pada epoch 1
+2026-11-24T09:09:29.800739+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p05_seed_2024] epoch=2 train_loss=0.1899 validation_loss=0.1708 validation_macro_f1=0.9346 durasi=179.4s
+2026-11-24T09:09:30.478901+00:00 [alpha_NA_warmup_0p05_seed_2024] checkpoint terbaik disimpan pada epoch 2
+2026-11-24T09:12:36.985585+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p05_seed_2024] epoch=3 train_loss=0.0824 validation_loss=0.1762 validation_macro_f1=0.9454 durasi=179.3s
+2026-11-24T09:12:37.649297+00:00 [alpha_NA_warmup_0p05_seed_2024] checkpoint terbaik disimpan pada epoch 3
+2026-11-24T09:12:39.006501+00:00 [02_indobert_ce_warmup_decay] alpha_NA_warmup_0p10_seed_42 mulai
+2026-11-24T09:15:47.105585+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p10_seed_42] epoch=1 train_loss=0.5745 validation_loss=0.2691 validation_macro_f1=0.9031 durasi=179.7s
+2026-11-24T09:15:47.753716+00:00 [alpha_NA_warmup_0p10_seed_42] checkpoint terbaik disimpan pada epoch 1
+2026-11-24T09:18:54.291947+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p10_seed_42] epoch=2 train_loss=0.1751 validation_loss=0.1321 validation_macro_f1=0.9376 durasi=179.4s
+2026-11-24T09:18:54.950519+00:00 [alpha_NA_warmup_0p10_seed_42] checkpoint terbaik disimpan pada epoch 2
+2026-11-24T09:22:01.492253+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p10_seed_42] epoch=3 train_loss=0.0759 validation_loss=0.1464 validation_macro_f1=0.9501 durasi=179.4s
+2026-11-24T09:22:02.156932+00:00 [alpha_NA_warmup_0p10_seed_42] checkpoint terbaik disimpan pada epoch 3
+2026-11-24T09:22:03.460840+00:00 [02_indobert_ce_warmup_decay] alpha_NA_warmup_0p10_seed_123 mulai
+2026-11-24T09:25:11.467119+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p10_seed_123] epoch=1 train_loss=0.5688 validation_loss=0.3203 validation_macro_f1=0.8661 durasi=179.6s
+2026-11-24T09:25:12.129418+00:00 [alpha_NA_warmup_0p10_seed_123] checkpoint terbaik disimpan pada epoch 1
+2026-11-24T09:28:18.478490+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p10_seed_123] epoch=2 train_loss=0.1936 validation_loss=0.1946 validation_macro_f1=0.9250 durasi=179.2s
+2026-11-24T09:28:19.168442+00:00 [alpha_NA_warmup_0p10_seed_123] checkpoint terbaik disimpan pada epoch 2
+2026-11-24T09:31:25.497172+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p10_seed_123] epoch=3 train_loss=0.0915 validation_loss=0.1696 validation_macro_f1=0.9519 durasi=179.2s
+2026-11-24T09:31:26.167852+00:00 [alpha_NA_warmup_0p10_seed_123] checkpoint terbaik disimpan pada epoch 3
+2026-11-24T09:31:27.496078+00:00 [02_indobert_ce_warmup_decay] alpha_NA_warmup_0p10_seed_2024 mulai
+2026-11-24T09:34:35.239717+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p10_seed_2024] epoch=1 train_loss=0.5655 validation_loss=0.2630 validation_macro_f1=0.8866 durasi=179.4s
+2026-11-24T09:34:35.897471+00:00 [alpha_NA_warmup_0p10_seed_2024] checkpoint terbaik disimpan pada epoch 1
+2026-11-24T09:37:42.097009+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p10_seed_2024] epoch=2 train_loss=0.1886 validation_loss=0.1473 validation_macro_f1=0.9383 durasi=179.1s
+2026-11-24T09:37:42.759030+00:00 [alpha_NA_warmup_0p10_seed_2024] checkpoint terbaik disimpan pada epoch 2
+2026-11-24T09:40:49.131420+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p10_seed_2024] epoch=3 train_loss=0.0787 validation_loss=0.1722 validation_macro_f1=0.9411 durasi=179.2s
+2026-11-24T09:40:49.789853+00:00 [alpha_NA_warmup_0p10_seed_2024] checkpoint terbaik disimpan pada epoch 3
+2026-11-24T09:40:51.092826+00:00 [02_indobert_ce_warmup_decay] alpha_NA_warmup_0p15_seed_42 mulai
+2026-11-24T09:43:59.009312+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p15_seed_42] epoch=1 train_loss=0.6063 validation_loss=0.2845 validation_macro_f1=0.8912 durasi=179.6s
+2026-11-24T09:43:59.654777+00:00 [alpha_NA_warmup_0p15_seed_42] checkpoint terbaik disimpan pada epoch 1
+2026-11-24T09:47:06.095888+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p15_seed_42] epoch=2 train_loss=0.1932 validation_loss=0.1607 validation_macro_f1=0.9296 durasi=179.3s
+2026-11-24T09:47:06.751424+00:00 [alpha_NA_warmup_0p15_seed_42] checkpoint terbaik disimpan pada epoch 2
+2026-11-24T09:50:13.210125+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p15_seed_42] epoch=3 train_loss=0.0829 validation_loss=0.1830 validation_macro_f1=0.9461 durasi=179.3s
+2026-11-24T09:50:13.859578+00:00 [alpha_NA_warmup_0p15_seed_42] checkpoint terbaik disimpan pada epoch 3
+2026-11-24T09:50:15.217669+00:00 [02_indobert_ce_warmup_decay] alpha_NA_warmup_0p15_seed_123 mulai
+2026-11-24T09:53:23.064834+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p15_seed_123] epoch=1 train_loss=0.5961 validation_loss=0.3465 validation_macro_f1=0.8542 durasi=179.5s
+2026-11-24T09:53:23.722320+00:00 [alpha_NA_warmup_0p15_seed_123] checkpoint terbaik disimpan pada epoch 1
+2026-11-24T09:56:30.346061+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p15_seed_123] epoch=2 train_loss=0.2137 validation_loss=0.2035 validation_macro_f1=0.9204 durasi=179.5s
+2026-11-24T09:56:30.997657+00:00 [alpha_NA_warmup_0p15_seed_123] checkpoint terbaik disimpan pada epoch 2
+2026-11-24T09:59:37.402399+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p15_seed_123] epoch=3 train_loss=0.0946 validation_loss=0.1619 validation_macro_f1=0.9517 durasi=179.2s
+2026-11-24T09:59:38.058257+00:00 [alpha_NA_warmup_0p15_seed_123] checkpoint terbaik disimpan pada epoch 3
+2026-11-24T09:59:39.395890+00:00 [02_indobert_ce_warmup_decay] alpha_NA_warmup_0p15_seed_2024 mulai
+2026-11-24T10:02:46.951168+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p15_seed_2024] epoch=1 train_loss=0.5954 validation_loss=0.2942 validation_macro_f1=0.8771 durasi=179.2s
+2026-11-24T10:02:47.608090+00:00 [alpha_NA_warmup_0p15_seed_2024] checkpoint terbaik disimpan pada epoch 1
+2026-11-24T10:05:54.140138+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p15_seed_2024] epoch=2 train_loss=0.1995 validation_loss=0.1530 validation_macro_f1=0.9420 durasi=179.4s
+2026-11-24T10:05:54.791571+00:00 [alpha_NA_warmup_0p15_seed_2024] checkpoint terbaik disimpan pada epoch 2
+2026-11-24T10:09:01.143126+00:00 [02_indobert_ce_warmup_decay/alpha_NA_warmup_0p15_seed_2024] epoch=3 train_loss=0.0841 validation_loss=0.1574 validation_macro_f1=0.9512 durasi=179.2s
+2026-11-24T10:09:01.812004+00:00 [alpha_NA_warmup_0p15_seed_2024] checkpoint terbaik disimpan pada epoch 3
+2026-11-24T10:09:03.170008+00:00 Pemenang grid: {'scenario': '02_indobert_ce_warmup_decay', 'alpha': 0.0, 'warmup_ratio': 0.15, 'mean_validation_macro_f1': 0.949660289510453, 'tie_break': 'Mean Macro F1 validasi terbesar, SD sampel terkecil, alpha terkecil, warmup terkecil.', 'signature': 'cb526b64bde8128df974f60c74f11c5d14c7019c6283e8188d99771111a2ede2'}
+2026-11-24T10:10:14.010179+00:00 Macro F1 uji semua kandidat (informasi, urutan berdasarkan validasi)
+2026-11-24T10:10:14.017366+00:00 Macro F1 uji setiap kandidat per seed
+2026-11-24T10:10:53.864570+00:00 Membuat ZIP lengkap dari 74 berkas (4.18 GiB). Ruang tersedia: 15.33 GiB.
+2026-11-24T10:23:22.832175+00:00 Membuat ZIP lengkap dari 74 berkas (4.18 GiB). Ruang tersedia: 11.44 GiB.

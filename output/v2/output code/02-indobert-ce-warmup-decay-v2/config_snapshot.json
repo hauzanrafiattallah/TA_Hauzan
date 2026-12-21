@@ -1,0 +1,43 @@
+{
+  "config": {
+    "project_name": "absa-mbg-indobert",
+    "model_name": "indobenchmark/indobert-base-p1",
+    "dataset_filename": "absa_experiment_final_v2_resplit.csv",
+    "max_length": 128,
+    "batch_size": 16,
+    "epochs": 3,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "early_stopping_patience": 2,
+    "seed": 42,
+    "representative_seed": 42,
+    "projection_dim": 128,
+    "temperature": 0.07,
+    "alpha_candidates": [
+      0.0
+    ],
+    "label_names": [
+      "Negatif",
+      "Netral",
+      "Positif"
+    ],
+    "title": "Skenario 2 - IndoBERT CrossEntropy + Linear Warmup-Decay",
+    "scenario_name": "02_indobert_ce_warmup_decay",
+    "use_supcon": false,
+    "use_warmup_decay": true,
+    "description": "IndoBERT dengan linear warmup-decay tanpa SupCon.",
+    "warmup_ratio_candidates": [
+      0.05,
+      0.1,
+      0.15
+    ]
+  },
+  "seeds": [
+    42,
+    123,
+    2024
+  ],
+  "version": "four-scenarios-v3-resplit.1",
+  "dataset_sha256": "333f1dc6aa40a12689419e37b516bc85af1f5064bf1b0063e123bbd2bb515c74",
+  "tie_break": "Mean Macro F1 validasi terbesar, SD sampel terkecil, alpha terkecil, warmup terkecil."
+}

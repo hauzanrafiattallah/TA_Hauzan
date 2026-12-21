@@ -1,0 +1,73 @@
+{
+  "selected": {
+    "scenario": "04_indobert_supcon_warmup_decay",
+    "alpha": 0.3,
+    "warmup_ratio": 0.05,
+    "mean_validation_macro_f1": 0.9499873368843516,
+    "tie_break": "Mean Macro F1 validasi terbesar, SD sampel terkecil, alpha terkecil, warmup terkecil.",
+    "signature": "208e42ac83afdde8a16eb366e122f4b62e051bb98f1cbb03fcd4d241d52b0d3a"
+  },
+  "summary": [
+    {
+      "scenario": "04_indobert_supcon_warmup_decay",
+      "n_seeds": 3,
+      "support_per_seed": 1000,
+      "accuracy_mean": 0.941,
+      "accuracy_sd": 0.005291502622129,
+      "balanced_accuracy_mean": 0.936500784624951,
+      "balanced_accuracy_sd": 0.00458494122899,
+      "cohen_kappa_mean": 0.900327443326961,
+      "cohen_kappa_sd": 0.008715047095258,
+      "matthews_corrcoef_mean": 0.900359848254634,
+      "matthews_corrcoef_sd": 0.008690219496296,
+      "support_total_mean": 1000.0,
+      "support_total_sd": 0.0,
+      "num_correct_mean": 941.0,
+      "num_correct_sd": 5.291502622129181,
+      "num_incorrect_mean": 59.0,
+      "num_incorrect_sd": 5.291502622129181,
+      "precision_macro_mean": 0.932128019118822,
+      "precision_macro_sd": 0.008506842158888,
+      "recall_macro_mean": 0.936500784624951,
+      "recall_macro_sd": 0.00458494122899,
+      "f1_macro_mean": 0.934246119600093,
+      "f1_macro_sd": 0.00641186070452,
+      "precision_micro_mean": 0.941,
+      "precision_micro_sd": 0.005291502622129,
+      "recall_micro_mean": 0.941,
+      "recall_micro_sd": 0.005291502622129,
+      "f1_micro_mean": 0.941,
+      "f1_micro_sd": 0.005291502622129,
+      "precision_weighted_mean": 0.941198573125055,
+      "precision_weighted_sd": 0.005104046527495,
+      "recall_weighted_mean": 0.941,
+      "recall_weighted_sd": 0.005291502622129,
+      "f1_weighted_mean": 0.941062559223137,
+      "f1_weighted_sd": 0.005227749703746,
+      "macro_f1_mean": 0.934246119600093,
+      "macro_f1_sd": 0.00641186070452,
+      "test_loss_mean": 0.818071399688721,
+      "test_loss_sd": 0.046518637256624,
+      "test_macro_f1_mean": 0.934246119600093,
+      "test_macro_f1_sd": 0.00641186070452,
+      "silhouette_backbone_mean": 0.558045327663422,
+      "silhouette_backbone_sd": 0.007748315450227,
+      "silhouette_projection_head_mean": 0.713452955087026,
+      "silhouette_projection_head_sd": 0.008076990260581,
+      "silhouette_projection_mean": 0.713452955087026,
+      "silhouette_projection_sd": 0.008076990260581,
+      "alpha": 0.3,
+      "warmup_ratio": 0.05
+    }
+  ],
+  "ddof": 1,
+  "main_metrics": [
+    "macro_f1",
+    "silhouette_backbone"
+  ],
+  "embedding_labels": "gold_label_id",
+  "embedding_dimensions": {
+    "backbone": 768,
+    "projection": 128
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "alpha": 0.0,
+  "warmup_ratio": null,
+  "seed": 123,
+  "status": "completed",
+  "version": "four-scenarios-v3-resplit.1",
+  "signature": "b39651429e8cd9abfeff6706506cbd9085b7da6f68665709e8400ed1e285fc9e",
+  "best_epoch": 3,
+  "best_validation_macro_f1": 0.9409228260854525,
+  "checkpoint_path": "checkpoints/alpha_NA_warmup_NA_seed_123/model_state_dict.pt",
+  "timestamp": "2026-11-24T08:21:16.507400+00:00",
+  "training_time_sec": 598.740402936,
+  "planned_steps": 1500,
+  "warmup_steps": 0,
+  "actual_steps": 1500,
+  "checkpoint_sha256": "766a7024ddad9352d631b96ee83fda474d074c15e702061480c3d77ba0cb7bc3"
+}

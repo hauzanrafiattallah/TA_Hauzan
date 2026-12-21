@@ -1,0 +1,10 @@
+﻿seed,predicted_label,jumlah,persen,scenario,alpha,warmup_ratio
+42,Negatif,129,89.58333333333333,02_indobert_ce_warmup_decay,0.0,0.15
+42,Netral,15,10.416666666666666,02_indobert_ce_warmup_decay,0.0,0.15
+42,Positif,0,0.0,02_indobert_ce_warmup_decay,0.0,0.15
+123,Negatif,131,90.97222222222223,02_indobert_ce_warmup_decay,0.0,0.15
+123,Netral,11,7.638888888888889,02_indobert_ce_warmup_decay,0.0,0.15
+123,Positif,2,1.3888888888888888,02_indobert_ce_warmup_decay,0.0,0.15
+2024,Negatif,133,92.36111111111111,02_indobert_ce_warmup_decay,0.0,0.15
+2024,Netral,10,6.944444444444445,02_indobert_ce_warmup_decay,0.0,0.15
+2024,Positif,1,0.6944444444444444,02_indobert_ce_warmup_decay,0.0,0.15

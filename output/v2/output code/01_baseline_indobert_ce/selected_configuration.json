@@ -1,0 +1,8 @@
+{
+  "scenario": "01_baseline_indobert_ce",
+  "alpha": 0.0,
+  "warmup_ratio": null,
+  "mean_validation_macro_f1": 0.9433045181324372,
+  "tie_break": "Mean Macro F1 validasi terbesar, SD sampel terkecil, alpha terkecil, warmup terkecil.",
+  "signature": "b39651429e8cd9abfeff6706506cbd9085b7da6f68665709e8400ed1e285fc9e"
+}

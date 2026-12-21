@@ -2,3 +2,4 @@
 *.md
 /dokumen/
 /output/v2/0[1-4]*/
+/output/v2/output code/**/checkpoints/**/model_state_dict.pt

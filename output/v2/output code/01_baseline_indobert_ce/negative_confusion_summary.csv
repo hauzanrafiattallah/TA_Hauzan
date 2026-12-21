@@ -1,0 +1,10 @@
+﻿seed,predicted_label,jumlah,persen,scenario,alpha,warmup_ratio
+42,Negatif,133,92.36111111111111,01_baseline_indobert_ce,0.0,
+42,Netral,10,6.944444444444445,01_baseline_indobert_ce,0.0,
+42,Positif,1,0.6944444444444444,01_baseline_indobert_ce,0.0,
+123,Negatif,136,94.44444444444444,01_baseline_indobert_ce,0.0,
+123,Netral,7,4.861111111111111,01_baseline_indobert_ce,0.0,
+123,Positif,1,0.6944444444444444,01_baseline_indobert_ce,0.0,
+2024,Negatif,132,91.66666666666667,01_baseline_indobert_ce,0.0,
+2024,Netral,12,8.333333333333334,01_baseline_indobert_ce,0.0,
+2024,Positif,0,0.0,01_baseline_indobert_ce,0.0,
