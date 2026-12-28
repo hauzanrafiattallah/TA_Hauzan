@@ -71,19 +71,41 @@ def kartu(i, probs, petunjuk):
     """)
 
 
+# Simpan pilihan dari tombol menu tanpa kolom pencarian.
+def ganti_model(nama):
+    st.session_state.nama_model = nama
+
+
 # Muat ilustrasi dan gaya halaman dari folder lokal.
-def kepala(supcon):
+def kepala(pilihan):
     aset = HOME / "assets"
     gambar = base64.b64encode((aset / "bekal.svg").read_bytes()).decode()
     css = (aset / "style.css").read_text().replace("ART", gambar)
     st.html(f"<style>{css}</style>")
-    status = "IndoBERT + SupCon" if supcon else "Analisis lokal"
-    st.html(f"""
-        <div class="top">
-          <div class="brand"><div class="logo">{icon(2)}</div><span>Rasa<em>MBG</em></span></div>
-          <div class="model"><div class="dot"></div>{status}</div>
-        </div>
-        <div style="height:20px"></div>
+    with st.container(key="navigasi"):
+        merek, pemilih = st.columns([2, 1], vertical_alignment="center")
+        merek.html(
+            f'<div class="brand"><div class="logo">{icon(2)}</div><span>Rasa<em>MBG</em></span></div>'
+        )
+        nama = st.session_state.get("nama_model")
+        if nama not in pilihan:
+            nama = next(iter(pilihan))
+        with pemilih.container(key=f"menu_model_{list(pilihan).index(nama)}"):
+            st.html('<div class="label-model">Pilih model</div>')
+            # Ganti posisi blok agar menu menutup setelah pengguna memilih model.
+            menu = [st.empty() for _ in pilihan][list(pilihan).index(nama)]
+            with menu.popover(nama, width="stretch"):
+                for opsi in pilihan:
+                    st.button(
+                        opsi,
+                        key=f"pilih_{opsi}",
+                        on_click=ganti_model,
+                        args=(opsi,),
+                        icon=":material/check:" if opsi == nama else None,
+                        disabled=opsi == nama,
+                        width="stretch",
+                    )
+    st.html("""
         <div class="hero">
           <div class="kicker">Program Makan Bergizi Gratis</div>
           <strong>Satu tweet, dua aspek.</strong>
@@ -91,6 +113,7 @@ def kepala(supcon):
           Coba satu tweet untuk melihat penilaian keduanya.</div>
         </div>
     """)
+    return pilihan[nama]
 
 
 # Perlihatkan potongan teks yang benar-benar dihasilkan tokenizer.

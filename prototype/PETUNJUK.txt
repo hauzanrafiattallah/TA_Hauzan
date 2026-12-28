@@ -7,7 +7,7 @@ Membaca kode
 
 Mulai dari main() di app.py. Berikut urutan yang bisa diikuti saat menjelaskan demo.
 
-1. src/model.py — pilih_model() mencari folder model. muat_model() memeriksa berkas,
+1. src/model.py — daftar_model() mencari model untuk menu Pilih model. muat_model() memeriksa berkas,
    memuat satu model lokal atau tiga model SupCon dan menyiapkan tokenizer.
 2. app.py — masukan_tweet() menerima ketikan atau contoh. Tombol Analisis tweet
    mengirim teks. Memilih contoh langsung menjalankan analisis.
@@ -47,9 +47,11 @@ Ekstrak ZIP ke models/ dan pertahankan folder hasil. Lima berkas harus berdampin
     model_123.safetensors
     model_2024.safetensors
 
-Muat ulang halaman. Nama IndoBERT + SupCon akan tampil jika ketiga model siap.
+Muat ulang halaman. Gunakan Pilih model untuk beralih antara IndoBERT + SupCon dan
+IndoBERT Baseline. Tweet yang sudah dianalisis dihitung ulang. Untuk file CSV, tekan
+Analisis CSV lagi setelah memilih model.
 Aplikasi memilih paket terbaru menurut nama folder bertanggal. Jika belum ada paket,
-aplikasi memakai bobot lokal dari models/indobert_baseline/ dan menampilkan Analisis lokal.
+aplikasi memakai bobot lokal dari models/indobert_baseline/ dan menampilkan IndoBERT Baseline.
 Jika paket ditemukan tetapi rusak, periksa kembali lima berkas sebelum demo.
 
 Saat sidang, gunakan tab Cara kerja untuk menjelaskan SupCon dan perhitungan skor.

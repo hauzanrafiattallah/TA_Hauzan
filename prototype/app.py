@@ -106,11 +106,15 @@ def main():
     st.set_page_config(page_title="RasaMBG · Analisis sentimen", page_icon="🍱", layout="wide")
     pembuka = awal()
     from src.berkas import halaman_csv
-    from src.model import BASE, muat_model, pilih_model
+    from src.model import daftar_model, identitas_model, muat_model
     from src.tampilan import kepala, panduan
 
     try:
-        folder, identitas = pilih_model()
+        pilihan = daftar_model()
+        if not pilihan:
+            raise FileNotFoundError("Folder models tidak berisi model.")
+        folder = kepala(pilihan)
+        identitas = identitas_model(folder)
         if st.session_state.get("siap") not in (None, identitas):
             indikator(pembuka, "Menyiapkan RasaMBG", "Memuat model baru…")
         model = muat_model(folder, identitas)
@@ -123,7 +127,6 @@ def main():
     finally:
         pembuka.empty()
 
-    kepala(supcon=folder != BASE)
     tunggal, kumpulan, bantuan = st.tabs(["Satu tweet", "File CSV", "Cara kerja"])
     with tunggal:
         analisis_tweet(model, identitas)

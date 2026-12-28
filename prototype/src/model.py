@@ -34,20 +34,28 @@ def periksa(path, acuan):
         raise ValueError(f"Berkas {path.name} tidak sesuai konfigurasi.")
 
 
-# Gunakan paket terbaru dari notebook 05 jika tersedia.
-def pilih_model():
+# Tawarkan paket SupCon terbaru lebih dulu, lalu model tunggal.
+def daftar_model():
+    tersedia = {}
     arsip = sorted((HOME / "models").rglob("ensemble.json"), key=lambda p: p.parent.name)
     if arsip:
-        folder = arsip[-1].parent
-        files = [arsip[-1], folder / "tokenizer.json"]
+        tersedia["IndoBERT + SupCon"] = arsip[-1].parent
+    if (BASE / "indobert_mbg.pt").is_file():
+        tersedia["IndoBERT Baseline"] = BASE
+    return tersedia
+
+
+# Periksa perubahan berkas hanya untuk model yang dipilih pengguna.
+def identitas_model(folder):
+    if folder != BASE:
+        files = [folder / "ensemble.json", folder / "tokenizer.json"]
         files += [folder / f"model_{s}.safetensors" for s in SEEDS]
     else:
-        folder = BASE
         files = [
             BASE / name
             for name in ("indobert_mbg.pt", "metadata.json", "config.json", "tokenizer.json")
         ]
-    return folder, tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in files)
+    return str(folder), tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in files)
 
 
 # Muat hanya pembaca teks dan penentu kelas, tanpa bagian khusus pelatihan.
@@ -105,11 +113,19 @@ def muat_supcon(folder):
     return anggota, tok
 
 
-# Streamlit memakai ulang model dan tokenizer sampai berkasnya berganti.
+# Bagikan bobot model antarsesi untuk menghemat memori.
 @st.cache_resource(max_entries=1, show_spinner=False)
-def muat_model(folder, identitas):
+def muat_bobot(folder, identitas):
     torch.set_num_threads(min(4, torch.get_num_threads()))
-    anggota, path = model_lokal() if folder == BASE else muat_supcon(folder)
+    return model_lokal() if folder == BASE else muat_supcon(folder)
+
+
+# Tokenizer mengubah pengaturan saat bekerja, jadi tiap sesi memakai salinan sendiri.
+def muat_model(folder, identitas):
+    anggota, path = muat_bobot(folder, identitas)
+    if st.session_state.get("id_tokenizer") == identitas:
+        return Paket(anggota, st.session_state.tokenizer_lokal, st.session_state.segmen)
+
     tokenizer = PreTrainedTokenizerFast(
         tokenizer_file=str(path),
         pad_token="[PAD]",
@@ -122,7 +138,10 @@ def muat_model(folder, identitas):
     cfg = {} if folder == BASE else json.loads((folder / "ensemble.json").read_text())
     tokenizer.padding_side = cfg.get("padding_side", "right")
     tokenizer.truncation_side = cfg.get("truncation_side", "right")
-    return Paket(anggota, tokenizer, cfg.get("token_type_ids", True))
+    st.session_state.tokenizer_lokal = tokenizer
+    st.session_state.segmen = cfg.get("token_type_ids", True)
+    st.session_state.id_tokenizer = identitas
+    return Paket(anggota, tokenizer, st.session_state.segmen)
 
 
 # Tiap model menerima pasangan teks dan aspek yang sama.

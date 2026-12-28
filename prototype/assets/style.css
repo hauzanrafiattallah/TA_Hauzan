@@ -143,3 +143,9 @@ ol.proses-tweet {
 .card .alasan{font-size:14px;line-height:1.55;color:#334f4d;margin:-3px 0 16px;min-height:2em}
 .card .alasan mark{color:var(--tinta);background:var(--latar);padding:2px 4px;border-radius:4px;font-weight:500}
 @media(max-width:640px){.card .alasan{min-height:0}}
+
+ .st-key-navigasi .label-model{font-size:13px;color:#456660}
+.st-key-navigasi [class*="st-key-menu_model_"]{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+.st-key-navigasi [data-testid="stPopover"] button{background:white;border:1px solid #bcd6cd;border-radius:12px;color:#124f41;cursor:pointer;justify-content:space-between}
+.st-key-navigasi [data-testid="stPopover"] button:hover{background:#f0faf6;border-color:#06735d}
+[data-testid="stPopoverBody"] button:disabled{background:#eaf6f1;color:#06614e;opacity:1}
