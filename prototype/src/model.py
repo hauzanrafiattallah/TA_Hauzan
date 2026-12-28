@@ -21,6 +21,7 @@ SEEDS = [42, 123, 2024]
 class Paket:
     anggota: list
     tokenizer: PreTrainedTokenizerFast
+    pakai_segmen: bool = True
 
 
 # Periksa isi berkas sebelum memuatnya ke memori.
@@ -117,7 +118,11 @@ def muat_model(folder, identitas):
         unk_token="[UNK]",
         mask_token="[MASK]",
     )
-    return Paket(anggota, tokenizer)
+    # Gunakan pengaturan yang sudah diverifikasi pada saat ekspor di Kaggle.
+    cfg = {} if folder == BASE else json.loads((folder / "ensemble.json").read_text())
+    tokenizer.padding_side = cfg.get("padding_side", "right")
+    tokenizer.truncation_side = cfg.get("truncation_side", "right")
+    return Paket(anggota, tokenizer, cfg.get("token_type_ids", True))
 
 
 # Tiap model menerima pasangan teks dan aspek yang sama.
@@ -126,7 +131,14 @@ def skor_per_model(model, daftar_bersih):
     teks = [tweet for tweet in daftar_bersih for _ in ASPEK]
     aspek = ASPEK * len(daftar_bersih)
     batch = model.tokenizer(
-        teks, aspek, max_length=128, padding=True, truncation=True, return_tensors="pt"
+        teks,
+        aspek,
+        max_length=128,
+        padding="max_length",
+        truncation=True,
+        return_token_type_ids=model.pakai_segmen,
+        return_attention_mask=True,
+        return_tensors="pt",
     )
     hasil = []
     for encoder, classifier in model.anggota:
