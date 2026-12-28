@@ -1,0 +1,41 @@
+RasaMBG
+
+Klik dua kali Buka-RasaMBG.command dan biarkan Terminal terbuka selama demo.
+Jika perlu, buka http://127.0.0.1:8501. Tekan Control+C di Terminal untuk berhenti.
+
+Membaca kode
+
+Mulai dari main() di app.py. Berikut urutan yang bisa diikuti saat menjelaskan demo.
+
+1. src/model.py — pilih_model() mencari folder model. muat_model() memeriksa berkas,
+   memuat bobot dan menyiapkan tokenizer sekali untuk dipakai bersama.
+2. app.py — masukan_tweet() menerima ketikan atau contoh. Tombol Analisis tweet
+   mengirim teks. Memilih contoh langsung menjalankan analisis.
+3. src/teks.py — bersihkan_teks() menghapus tautan, merapikan huruf dan mengubah
+   singkatan seperti "gak" menjadi "tidak". Daftar contoh ada di CONTOH.
+4. app.py — analisis_tweet() memanggil prediksi() di src/model.py saat ada permintaan.
+   Teks yang sama dipasangkan dengan distribusi dan kualitas pangan. Kelas dengan
+   skor tertinggi menjadi hasil pada setiap aspek.
+5. app.py — tampilkan_hasil() memanggil kartu() dan diagram() di src/tampilan.py.
+   Warna dan tata letak ada di assets/style.css. Alur CSV ada di src/berkas.py.
+
+Saat demo
+
+Pilih Di luar kedua aspek, lalu Distribusi saja. Perhatikan arti Netral pada masing-masing
+hasil. Coba Opini campuran dan bandingkan hasilnya dengan pendapat pembaca.
+Contoh tidak menyimpan label. Prediksi bisa berubah jika bobot diganti.
+
+Memasang hasil notebook 05
+
+Ekstrak ZIP milik sendiri ke models/ dengan struktur folder asli. Pastikan inference.json,
+metrics.json, encoder/, tokenizer_shared/ dan checkpoints/ berada dalam folder hasil.
+Muat ulang halaman. Aplikasi memilih folder hasil terbaru berdasarkan nama bertanggal.
+IndoBERT + SupCon muncul setelah model tersedia. Jika belum ada hasil notebook 05,
+aplikasi memakai bobot lokal dari output/v2/output code/ dan menampilkan Analisis lokal.
+Periksa hasil sebelum demo. Model yang gagal dimuat akan memunculkan pesan kesalahan.
+
+Instalasi ulang bila diperlukan dari folder prototype dengan Python 3.11
+
+python3.11 -m venv ~/.venvs/mbg-sidang
+~/.venvs/mbg-sidang/bin/python -m pip install -r requirements.txt
+./Buka-RasaMBG.command
