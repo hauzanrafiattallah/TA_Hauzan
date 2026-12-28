@@ -3,7 +3,7 @@
 import streamlit as st
 
 from src.berkas import buat_tabel, halaman_csv, unduh
-from src.model import ASPEK, BASE, muat_model, pilih_model, prediksi
+from src.model import ASPEK, BASE, muat_model, pilih_model, skor_per_model
 from src.tampilan import diagram, kartu, kepala, panduan
 from src.teks import CONTOH, bersihkan_teks
 
@@ -44,7 +44,8 @@ def masukan_tweet():
 
 
 # Tampilkan satu kartu per aspek dan diagram berdasarkan tweet yang sama.
-def tampilkan_hasil(teks, bersih, hasil):
+def tampilkan_hasil(teks, bersih, rincian):
+    hasil = rincian.mean(axis=0)
     st.html('<div class="title">Hasil analisis</div>')
     for i, kolom in enumerate(st.columns(2)):
         with kolom:
@@ -54,7 +55,7 @@ def tampilkan_hasil(teks, bersih, hasil):
         "Netral bisa berarti aspek tersebut tidak dibahas atau tidak mendapat pujian maupun keluhan. Skor tinggi pun bisa keliru."
     )
     with st.expander("Bagaimana tweet ini dibaca?", expanded=True):
-        diagram(teks, bersih, hasil)
+        diagram(teks, bersih, rincian)
     unduh(buat_tabel([teks], [hasil]), "unduh_satu")
 
 
@@ -70,14 +71,14 @@ def analisis_tweet(model, identitas):
     sesi = st.session_state
     if kirim:
         with st.spinner("Membaca opini tentang pembagian dan makanan…"):
-            sesi.hasil = prediksi(model, [bersih])[0]
+            sesi.hasil = skor_per_model(model, [bersih])[:, 0]
             sesi.sumber_hasil = (teks, identitas)
 
     if sesi.get("sumber_hasil") != (teks, identitas):
         st.info("Tekan Analisis tweet untuk membaca teks yang baru.")
         return
 
-    tokenizer = model[2]
+    tokenizer = model.tokenizer
     if len(tokenizer(bersih, ASPEK[1], verbose=False)["input_ids"]) > 128:
         st.warning("Tweet ini terlalu panjang. Sebagian teks di akhir mungkin tidak terbaca.")
     tampilkan_hasil(teks, bersih, sesi.hasil)
@@ -88,7 +89,6 @@ def main():
     st.set_page_config(page_title="RasaMBG · Analisis sentimen", page_icon="🍱", layout="wide")
     try:
         folder, identitas = pilih_model()
-        kepala(supcon=folder != BASE)
         with st.spinner("Menyiapkan aplikasi…"):
             model = muat_model(folder, identitas)
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
@@ -96,7 +96,8 @@ def main():
         st.error("Aplikasi belum bisa membaca tweet. Periksa kelengkapan berkas model.")
         return
 
-    tunggal, kumpulan, bantuan = st.tabs(["Satu tweet", "File CSV", "Panduan hasil"])
+    kepala(supcon=folder != BASE)
+    tunggal, kumpulan, bantuan = st.tabs(["Satu tweet", "File CSV", "Cara kerja"])
     with tunggal:
         analisis_tweet(model, identitas)
     with kumpulan, st.container(key="bulk"):

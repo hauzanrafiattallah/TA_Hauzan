@@ -5,3 +5,4 @@ tokenizers==0.22.1
 huggingface-hub==0.36.0
 pandas==2.3.3
 numpy==1.26.4
+safetensors>=0.4.3
