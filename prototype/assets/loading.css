@@ -1,0 +1,43 @@
+.proses-mbg {
+  position:relative; display:flex; align-items:center; gap:16px;
+  padding:22px; border-radius:18px; overflow:hidden;
+  background:linear-gradient(110deg,#ecfaf4,#fff 75%);
+  border:1px solid #cce8df; color:#104b41;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.proses-mbg .kabar {display:grid;gap:3px;flex:1}
+.proses-mbg strong {font-size:17px;line-height:1.35}
+.proses-mbg span {font-size:14px;color:#41675e}
+.proses-mbg b {font-size:20px;font-variant-numeric:tabular-nums}
+.proses-mbg b:empty {display:none}
+.gelombang {
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  width:54px;height:54px;border-radius:17px;background:#006d57;flex-shrink:0;
+}
+.gelombang i {
+  background:#e1fff3;width:3px;height:24px;border-radius:5px;
+  animation:mbg-pulse 1s ease-in-out infinite alternate;
+}
+.gelombang i:nth-child(1){animation-delay:-.8s;height:13px}
+.gelombang i:nth-child(2){animation-delay:-.55s;height:20px}
+.gelombang i:nth-child(3){animation-delay:-.3s;background:#face70;height:30px}
+.gelombang i:nth-child(4){animation-delay:-.05s;height:20px}
+.gelombang i:nth-child(5){animation-delay:-.7s;height:13px}
+.lintasan {position:absolute;bottom:0;left:0;right:0;background:#daf0e7;height:4px}
+.lintasan div {height:100%;background:#078364;transition:width .25s ease}
+.berjalan .lintasan div {
+  background:linear-gradient(90deg,transparent,#10a87e,#006d57,transparent);
+  animation:mbg-slide 1.45s linear infinite;
+}
+@keyframes mbg-slide {from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+@keyframes mbg-pulse {from{transform:scaleY(.32)}to{transform:scaleY(1)}}
+@media(max-width:500px){
+  .proses-mbg{padding:16px 12px;gap:10px}
+  .proses-mbg strong{font-size:15px}
+  .proses-mbg span{font-size:13px}
+  .gelombang{width:43px;height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+  .proses-mbg *{animation:none!important;transition:none!important}
+  .berjalan .lintasan div{width:100%!important}
+}

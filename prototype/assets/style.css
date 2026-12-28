@@ -21,9 +21,9 @@ header[data-testid=stHeader],#MainMenu,footer{display:none}
 .stTabs [data-baseweb=tab-border]{background:#dce5e2;height:1px}
 .stTabs [data-baseweb=tab-panel]{padding-top:18px}
 div[data-testid=stVerticalBlockBorderWrapper],.st-key-composer,.st-key-bulk,.st-key-research{border-radius:18px}
-.st-key-composer,.st-key-bulk,.st-key-research,.card{background:white;border:1px solid #dfe7e4;padding:21px 24px;box-shadow:0 3px 8px #10373404}
+.st-key-composer,.st-key-bulk,.st-key-research,.st-key-penjelasan,.card{background:white;border:1px solid #dfe7e4;padding:21px 24px;box-shadow:0 3px 8px #10373404}
 .st-key-composer{gap:12px}
-.title,.aspect{font-size:19px;font-weight:700;letter-spacing:-.5px}
+.title,.aspect{font-size:18px;font-weight:500;letter-spacing:-.25px}
 .muted,.row,.foot{font-size:13px;color:#526967}
 .stTextArea [data-baseweb=textarea]{border-radius:12px;background:#fbfcfc;border:1px solid #cddcd8}
 .stTextArea textarea{font-size:16px;padding:13px 16px;line-height:1.5;color:#173635}
@@ -34,15 +34,27 @@ div[data-testid=stVerticalBlockBorderWrapper],.st-key-composer,.st-key-bulk,.st-
 .stButton button[kind=secondary]{border:1px solid #dce6e3;color:#345754;background:white;min-height:39px}
 .stButton button[kind=secondary]:hover{background:#ebf8f2;border-color:#91bbac}
 .stButton button p{font-size:14px;font-weight:600}
-.card{border-radius:18px}
+.card,.st-key-penjelasan{border-radius:18px}
+
 .aspect{gap:11px}
 .pict{background:#e5f2fc;color:#286299}
 .food{background:#fff0dc;color:#b0641c}
-.value{gap:10px;margin:17px 0 12px;font-weight:700;font-size:22px}
-.value small{font-weight:500;font-size:13px;color:#536764}
-.row{margin:7px 0;gap:14px}
-.row b{width:53px;text-align:right;font-variant-numeric:tabular-nums}
-.row span{width:48px}
+.card.positif,.ringkas.positif{--tinta:#04634b;--latar:#e0f6ed}
+.card.netral,.ringkas.netral{--tinta:#315a86;--latar:#eaf2fc}
+.card.negatif,.ringkas.negatif{--tinta:#a2392c;--latar:#fff0eb}
+.value{
+  justify-content:space-between;gap:8px;margin:16px 0;padding:12px 16px;
+  background:var(--latar);color:var(--tinta);border-radius:12px;
+  font-size:clamp(18px,2vw,21px);font-weight:500;line-height:1.25
+}
+.value strong{font-size:clamp(22px,2.4vw,27px);font-weight:500;letter-spacing:-.45px;font-variant-numeric:tabular-nums}
+.row{margin:8px 0;gap:12px}
+.row b{width:62px;text-align:right;font-variant-numeric:tabular-nums;font-weight:400}
+.row span{width:52px}
+.row.terpilih,.row.terpilih b{color:var(--tinta);font-weight:500;font-size:13px}
+.row.terpilih .bar{height:8px}
+.st-key-penjelasan .title{font-size:20px;font-weight:500}
+@media(max-width:640px){.value{padding:11px 12px}.st-key-penjelasan{padding:18px 12px}.row{gap:8px}}
 .bar{height:8px;border-radius:8px;background:#edf1f0;flex:1;overflow:hidden}
 .bar div{height:100%;border-radius:8px}
 .foot{text-align:center;padding:12px 0}
@@ -77,3 +89,57 @@ div[data-testid=stVerticalBlockBorderWrapper],.st-key-composer,.st-key-bulk,.st-
 .pita{display:grid;grid-template-columns:80fr 15fr 5fr;gap:2px;height:12px;overflow:hidden;border-radius:8px;margin:12px auto 6px;max-width:480px}
 .pita div:first-child{background:#d05647}.pita div:nth-child(2){background:#527295}.pita div:last-child{background:#078162}
 @media(max-width:600px){.latihan{grid-template-columns:1fr}.hitung{padding:15px 8px}.hitung strong{font-size:18px}.tiga strong{font-size:13px}.sisi{min-width:0}.sisi b{font-size:14px}.st-key-research{padding:16px}}
+
+/* Batang tumbuh dari nol ke skor yang sudah dihitung. */
+@media(prefers-reduced-motion:no-preference){
+  .card .bar div{transform-origin:left;animation:isi-skor .55s cubic-bezier(.2,.75,.3,1) both}
+  .card .value{animation:hasil-masuk .32s ease-out both}
+}
+@keyframes isi-skor{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hasil-masuk{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Urutan proses dan ringkasan keputusan per aspek. */
+ol.proses-tweet {
+  list-style:none; counter-reset:tahap; margin:4px 0 0; padding:0;
+  font-size:15px; line-height:1.55; color:#1c3735; overflow-wrap:anywhere;
+}
+.proses-tweet li {
+  counter-increment:tahap; position:relative; padding:0 0 25px 46px;
+  margin:0; list-style:none;
+}
+.proses-tweet li:last-child{padding-bottom:0}
+.proses-tweet li::before {
+  content:counter(tahap); position:absolute; left:0; top:0; width:30px; height:30px;
+  display:grid; place-items:center; border-radius:50%; color:#096450;
+  background:#e2f5ed; font-weight:500; font-size:14px;
+}
+.proses-tweet li:not(:last-child)::after{
+  content:"";position:absolute;top:34px;bottom:4px;left:14px;width:1px;background:#cfe6dd
+}
+.proses-tweet h4{font:inherit;font-size:16px;font-weight:500;line-height:30px;margin:0;padding:0;color:#153c36}
+.proses-tweet p{font-size:14px;line-height:1.6;color:#506663;margin:3px 0 11px}
+.proses-tweet .sejajar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.proses-tweet small{display:block;font-size:13px;color:#576d69;line-height:1.5}
+.kutipan,.topik,.ringkas,.catatan-model{padding:12px 16px;border-radius:12px;background:#f5f8f7}
+.kutipan small{color:#16705d;margin-bottom:4px}
+.topik{display:flex;align-items:center;gap:12px;background:white;border:1px solid #dce7e3}
+.topik .pict{flex-shrink:0}
+.keping{display:flex;gap:6px;flex-wrap:wrap}
+.keping span{border-radius:7px;background:#eaf5f1;padding:4px 10px;font-size:14px;color:#185947;max-width:100%}
+.catatan-model{font-size:14px;color:#375956}
+.ringkas{background:var(--latar)}
+.ringkas>div{display:flex;justify-content:space-between;font-size:18px;gap:6px;font-weight:500;color:var(--tinta);margin:4px 0}
+@media(max-width:660px){
+  .proses-tweet .sejajar{grid-template-columns:1fr;gap:8px}
+  .proses-tweet li{padding-left:36px}
+  .proses-tweet li::before{height:26px;width:26px}
+  .proses-tweet li:not(:last-child)::after{left:12px;top:30px}
+  .proses-tweet h4{line-height:1.45}
+  .kutipan,.topik,.ringkas{padding:11px}
+}
+
+.card .aspect small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:#4c6663;line-height:1.45;margin-top:3px}
+.card .pict{flex-shrink:0}
+.card .alasan{font-size:14px;line-height:1.55;color:#334f4d;margin:-3px 0 16px;min-height:2em}
+.card .alasan mark{color:var(--tinta);background:var(--latar);padding:2px 4px;border-radius:4px;font-weight:500}
+@media(max-width:640px){.card .alasan{min-height:0}}

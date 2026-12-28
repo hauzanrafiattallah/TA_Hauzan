@@ -2,10 +2,7 @@
 
 import streamlit as st
 
-from src.berkas import buat_tabel, halaman_csv, unduh
-from src.model import ASPEK, BASE, muat_model, pilih_model, skor_per_model
-from src.tampilan import diagram, kartu, kepala, panduan
-from src.teks import CONTOH, bersihkan_teks
+from src.loading import awal, indikator
 
 
 # Isi kotak teks saat pengguna memilih contoh.
@@ -16,6 +13,8 @@ def pilih_contoh(teks):
 
 # Terima tweet yang diketik pengguna atau dipilih dari contoh.
 def masukan_tweet():
+    from src.teks import CONTOH
+
     if "tweet" not in st.session_state:
         pilih_contoh(CONTOH["Distribusi saja"])
 
@@ -32,8 +31,11 @@ def masukan_tweet():
             key="tweet",
             height=100,
             max_chars=1000,
-            placeholder="Misalnya, pembagian MBG lancar, tapi nasinya sudah dingin.",
+            placeholder=CONTOH["Makanan saja"],
             label_visibility="collapsed",
+        )
+        st.caption(
+            "Contoh diambil dari tweet data uji. Pilih Dukungan atau Kritik untuk melihat kedua aspek dalam satu tweet."
         )
         kirim = st.button(
             "Analisis tweet", type="primary", icon=":material/analytics:", use_container_width=True
@@ -44,24 +46,30 @@ def masukan_tweet():
 
 
 # Tampilkan satu kartu per aspek dan diagram berdasarkan tweet yang sama.
-def tampilkan_hasil(teks, bersih, rincian):
+def tampilkan_hasil(teks, bersih, rincian, tokenizer, petunjuk):
+    from src.berkas import buat_tabel, unduh
+    from src.tampilan import diagram, kartu
+
     hasil = rincian.mean(axis=0)
     st.html('<div class="title">Hasil analisis</div>')
     for i, kolom in enumerate(st.columns(2)):
         with kolom:
-            kartu(i, hasil[i])
+            kartu(i, hasil[i], petunjuk[i])
 
-    st.caption(
-        "Netral bisa berarti aspek tersebut tidak dibahas atau tidak mendapat pujian maupun keluhan. Skor tinggi pun bisa keliru."
-    )
-    with st.expander("Bagaimana tweet ini dibaca?", expanded=True):
-        diagram(teks, bersih, rincian)
     unduh(buat_tabel([teks], [hasil]), "unduh_satu")
+    with st.container(key="penjelasan"):
+        st.html('<div class="title">Bagaimana model menentukan sentimen?</div>')
+        diagram(teks, bersih, rincian, tokenizer)
 
 
 # Setelah tombol ditekan, bersihkan teks dan jalankan model di perangkat ini.
 def analisis_tweet(model, identitas):
+    from src.model import ASPEK, skor_per_model
+    from src.penjelasan import uji_frasa
+    from src.teks import bersihkan_teks
+
     teks, kirim = masukan_tweet()
+    panel = st.empty()
     bersih = bersihkan_teks(teks)
     if not bersih:
         st.info("Tulis beberapa kata tentang MBG atau pilih salah satu contoh.")
@@ -69,10 +77,18 @@ def analisis_tweet(model, identitas):
 
     # Simpan hasil hanya untuk teks dan bobot yang sama.
     sesi = st.session_state
-    if kirim:
-        with st.spinner("Membaca opini tentang pembagian dan makanan…"):
-            sesi.hasil = skor_per_model(model, [bersih])[:, 0]
+    identitas = (identitas, "frasa-kontekstual")
+    if kirim or (
+        sesi.get("sumber_hasil", (None,))[0] == teks and sesi.sumber_hasil != (teks, identitas)
+    ):
+        indikator(panel, "Menganalisis tweet", "Menilai distribusi dan kualitas pangan…")
+        try:
+            hasil = skor_per_model(model, [bersih])[:, 0]
+            sesi.petunjuk = uji_frasa(model, bersih, hasil.mean(axis=0))
+            sesi.hasil = hasil
             sesi.sumber_hasil = (teks, identitas)
+        finally:
+            panel.empty()
 
     if sesi.get("sumber_hasil") != (teks, identitas):
         st.info("Tekan Analisis tweet untuk membaca teks yang baru.")
@@ -81,20 +97,31 @@ def analisis_tweet(model, identitas):
     tokenizer = model.tokenizer
     if len(tokenizer(bersih, ASPEK[1], verbose=False)["input_ids"]) > 128:
         st.warning("Tweet ini terlalu panjang. Sebagian teks di akhir mungkin tidak terbaca.")
-    tampilkan_hasil(teks, bersih, sesi.hasil)
+    with panel.container():
+        tampilkan_hasil(teks, bersih, sesi.hasil, tokenizer, sesi.petunjuk)
 
 
 # Muat model lokal sekali, lalu gunakan bersama untuk tweet dan CSV.
 def main():
     st.set_page_config(page_title="RasaMBG · Analisis sentimen", page_icon="🍱", layout="wide")
+    pembuka = awal()
+    from src.berkas import halaman_csv
+    from src.model import BASE, muat_model, pilih_model
+    from src.tampilan import kepala, panduan
+
     try:
         folder, identitas = pilih_model()
-        with st.spinner("Menyiapkan aplikasi…"):
-            model = muat_model(folder, identitas)
+        if st.session_state.get("siap") not in (None, identitas):
+            indikator(pembuka, "Menyiapkan RasaMBG", "Memuat model baru…")
+        model = muat_model(folder, identitas)
+        st.session_state.siap = identitas
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
         print(f"Gagal memuat model: {exc}")
         st.error("Aplikasi belum bisa membaca tweet. Periksa kelengkapan berkas model.")
         return
+
+    finally:
+        pembuka.empty()
 
     kepala(supcon=folder != BASE)
     tunggal, kumpulan, bantuan = st.tabs(["Satu tweet", "File CSV", "Cara kerja"])

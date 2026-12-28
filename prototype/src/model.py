@@ -11,7 +11,7 @@ from safetensors import safe_open
 from transformers import BertConfig, BertModel, PreTrainedTokenizerFast
 
 HOME = Path(__file__).resolve().parents[1]
-BASE = HOME.parent / "output/v2/output code/01_baseline_indobert_ce"
+BASE = HOME / "models" / "indobert_baseline"
 ASPEK = ["distribusi", "kualitas pangan"]
 LABEL = ["Negatif", "Netral", "Positif"]
 SEEDS = [42, 123, 2024]
@@ -42,7 +42,10 @@ def pilih_model():
         files += [folder / f"model_{s}.safetensors" for s in SEEDS]
     else:
         folder = BASE
-        files = [BASE / "checkpoints/alpha_NA_warmup_NA_seed_2024/model_state_dict.pt"]
+        files = [
+            BASE / name
+            for name in ("indobert_mbg.pt", "metadata.json", "config.json", "tokenizer.json")
+        ]
     return folder, tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in files)
 
 
@@ -63,13 +66,14 @@ def susun_model(config, state):
 
 # Pertahankan demo lokal selama hasil pelatihan SupCon belum tersedia.
 def model_lokal():
-    meta = BASE / "checkpoints/alpha_NA_warmup_NA_seed_2024/metadata.json"
+    meta = BASE / "metadata.json"
     info = json.loads(meta.read_text())
-    path = BASE / info["checkpoint_path"]
+    path = BASE / "indobert_mbg.pt"
+    periksa(BASE / "tokenizer.json", info["tokenizer_sha256"])
     periksa(path, info["checkpoint_sha256"])
     data = torch.load(path, map_location="cpu", weights_only=True)
-    config = json.loads((HOME / "assets/indobert.json").read_text())
-    return [susun_model(config, data["state_dict"])], BASE / "tokenizer_shared/tokenizer.json"
+    config = json.loads((BASE / "config.json").read_text())
+    return [susun_model(config, data["state_dict"])], BASE / "tokenizer.json"
 
 
 # Jangan menggabungkan hasil jika ada model hilang, rusak, atau tertukar.

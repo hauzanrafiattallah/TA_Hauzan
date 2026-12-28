@@ -8,7 +8,7 @@ Membaca kode
 Mulai dari main() di app.py. Berikut urutan yang bisa diikuti saat menjelaskan demo.
 
 1. src/model.py — pilih_model() mencari folder model. muat_model() memeriksa berkas,
-   memuat bobot tiga model dan menyiapkan satu tokenizer untuk dipakai bersama.
+   memuat satu model lokal atau tiga model SupCon dan menyiapkan tokenizer.
 2. app.py — masukan_tweet() menerima ketikan atau contoh. Tombol Analisis tweet
    mengirim teks. Memilih contoh langsung menjalankan analisis.
 3. src/teks.py — bersihkan_teks() menghapus tautan, merapikan huruf dan mengubah
@@ -23,8 +23,15 @@ Mulai dari main() di app.py. Berikut urutan yang bisa diikuti saat menjelaskan d
 Saat demo
 
 Pilih Di luar kedua aspek, lalu Distribusi saja. Perhatikan arti Netral pada masing-masing
-hasil. Coba Opini campuran dan bandingkan hasilnya dengan pendapat pembaca.
-Contoh tidak menyimpan label. Prediksi bisa berubah jika bobot diganti.
+hasil. Coba Dukungan dan Kritik untuk menunjukkan dua aspek dalam satu tweet.
+Contoh dipilih dari data uji berdasarkan kecocokan prediksi dengan label konsensus.
+Contoh ini untuk demonstrasi, bukan untuk memperkirakan akurasi. Prediksi bisa berubah jika bobot diganti.
+
+Model lokal dari notebook 01
+
+Folder models/indobert_baseline/ berisi bobot indobert_mbg.pt, pengaturan arsitektur
+config.json, tokenizer.json, tokenizer_config.json, dan metadata.json untuk verifikasi.
+Saat menyalin aplikasi ke laptop lain, sertakan folder models/ karena Git mengabaikannya.
 
 Memasang hasil notebook 05
 
@@ -42,7 +49,7 @@ Ekstrak ZIP ke models/ dan pertahankan folder hasil. Lima berkas harus berdampin
 
 Muat ulang halaman. Nama IndoBERT + SupCon akan tampil jika ketiga model siap.
 Aplikasi memilih paket terbaru menurut nama folder bertanggal. Jika belum ada paket,
-aplikasi memakai bobot lokal dari output/v2/output code/ dan menampilkan Analisis lokal.
+aplikasi memakai bobot lokal dari models/indobert_baseline/ dan menampilkan Analisis lokal.
 Jika paket ditemukan tetapi rusak, periksa kembali lima berkas sebelum demo.
 
 Saat sidang, gunakan tab Cara kerja untuk menjelaskan SupCon dan perhitungan skor.
@@ -56,3 +63,12 @@ Instalasi ulang bila diperlukan dari folder prototype dengan Python 3.11
 python3.11 -m venv ~/.venvs/mbg-sidang
 ~/.venvs/mbg-sidang/bin/python -m pip install -r requirements.txt
 ./Buka-RasaMBG.command
+
+Penjelasan frasa pada kartu hasil
+
+src/penjelasan.py memilih hingga lima frasa per aspek dari daftar manual dan menguji
+ulang teks tanpa satu frasa setiap kali. Kartu menyorot frasa yang sesuai dengan aspek dan arah
+prediksi jika penghapusannya menurunkan skor paling banyak, minimal lima poin persentase.
+Label netral dan kata umum seperti bergizi tidak diberi sorotan. Uji ini dilewati untuk teks yang terpotong. Ini mengukur
+perubahan skor, bukan alasan pasti model. Prediksi utama tetap memakai teks lengkap
+sesuai batas masukan model. Pengujian tambahan hanya berlaku untuk satu tweet.

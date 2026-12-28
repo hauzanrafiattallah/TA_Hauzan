@@ -25,14 +25,50 @@ def pct(value):
     return f"{100 * value:.2f}%".replace(".", ",")
 
 
+# Kaitkan frasa dengan prediksi untuk tweet ini, bukan label kata secara terpisah.
+def catatan_skor(utama, petunjuk):
+    sentimen = LABEL[utama].lower()
+    if sentimen == "netral":
+        return "Model tidak menemukan pujian atau keluhan yang jelas untuk aspek ini."
+    if petunjuk:
+        frasa = escape(petunjuk[0])
+        return f"Dalam tweet ini, <mark>“{frasa}”</mark> mendukung prediksi {sentimen}."
+    return f"Model menilai sentimen terhadap aspek ini {sentimen}."
+
+
 # Tampilkan hasil per aspek dengan skala probabilitas yang sama.
-def kartu(i, probs):
-    j = int(probs.argmax())
-    rows = ""
+def kartu(i, probs, petunjuk):
+    arti = [
+        "Waktu pembagian, pemerataan, dan siapa yang menerima.",
+        "Rasa, kesegaran, kebersihan, dan keamanan makanan.",
+    ]
+    utama = int(probs.argmax())
+    baris = ""
     for k in [2, 1, 0]:
-        rows += f'<div class="row"><span>{LABEL[k]}</span><div class="bar"><div style="width:{100 * probs[k]}%;background:{colors[k]}"></div></div><b>{pct(probs[k])}</b></div>'
-    st.html(f"""<div class="card"><div class="aspect"><div class="pict {"food" if i else ""}">{icon(i)}</div>{ASPEK[i].capitalize()}</div>
-    <div class="value" style="color:{colors[j]}">{LABEL[j]} <small>Skor {pct(probs[j])}</small></div>{rows}</div>""")
+        sorotan = "terpilih" if k == utama else ""
+        baris += f"""
+            <div class="row {sorotan}">
+                <span>{LABEL[k]}</span>
+                <div class="bar">
+                    <div style="width:{100 * probs[k]}%;background:{colors[k]}"></div>
+                </div>
+                <b>{pct(probs[k])}</b>
+            </div>"""
+
+    st.html(f"""
+        <div class="card {LABEL[utama].lower()}">
+            <div class="aspect">
+                <div class="pict {"food" if i else ""}">{icon(i)}</div>
+                <div>{ASPEK[i].capitalize()}<small>{arti[i]}</small></div>
+            </div>
+            <div class="value">
+                <span>{LABEL[utama]}</span>
+                <strong>{pct(probs[utama])}</strong>
+            </div>
+            <div class="alasan">{catatan_skor(utama, petunjuk)}</div>
+            {baris}
+        </div>
+    """)
 
 
 # Muat ilustrasi dan gaya halaman dari folder lokal.
@@ -57,52 +93,87 @@ def kepala(supcon):
     """)
 
 
-# Tampilkan asal skor tertinggi menggunakan angka dari prediksi saat ini.
-def cabang_aspek(i, rincian):
+# Perlihatkan potongan teks yang benar-benar dihasilkan tokenizer.
+def potongan_teks(tokenizer, bersih):
+    token = tokenizer.tokenize(bersih)
+    contoh = "".join(f"<span>{escape(t.removeprefix('##'))}</span>" for t in token[:12])
+    if len(token) > 12:
+        contoh += "<span>…</span>"
+    return contoh
+
+
+# Bandingkan dua skor tertinggi tanpa menebak kata yang memicu keputusan.
+def keputusan(i, rincian):
     skor = rincian.mean(axis=0)
-    pilihan = int(skor.argmax())
-    pertanyaan = ["Bagaimana pembagiannya?", "Bagaimana makanannya?"]
-    angka = ""
+    utama = int(skor.argmax())
+    kedua = max((k for k in range(3) if k != utama), key=lambda k: skor[k])
+    detail = ""
     if len(rincian) == 3:
-        nilai = " · ".join(pct(p) for p in rincian[:, pilihan])
-        angka = f"""<div class="tiga">Tiga skor untuk kelas {LABEL[pilihan].lower()}
-                     <strong>{nilai}</strong>Rata-rata</div>"""
+        nilai = " + ".join(pct(p) for p in rincian[:, utama])
+        detail = f"<small>Rata-rata {LABEL[utama].lower()} · ({nilai}) ÷ 3</small>"
     return f"""
-        <div class="sisi">
-          <div class="pict {"food" if i else ""}">{icon(i)}</div>
-          <strong>{ASPEK[i].capitalize()}</strong>
-          <span>{pertanyaan[i]}</span>
-          {angka}
-          <b style="color:{colors[pilihan]}">{LABEL[pilihan]} · {pct(skor[pilihan])}</b>
+        <div class="ringkas {LABEL[utama].lower()}">
+          <span>{ASPEK[i].capitalize()}</span>
+          <div>{LABEL[utama]} <span>{pct(skor[utama])}</span></div>
+          {detail}
+          <small>Urutan kedua · {LABEL[kedua]} {pct(skor[kedua])}</small>
         </div>"""
 
 
-# Diagram selalu mengikuti teks yang baru dianalisis.
-def diagram(teks, bersih, rincian):
-    cabang = "".join(cabang_aspek(i, rincian[:, i]) for i in range(2))
+# Susun langkah sesuai proses yang dipakai model aktif.
+def diagram(teks, bersih, rincian, tokenizer):
     gabungan = len(rincian) == 3
-    penjelasan = (
-        "Tiga model memberi skor untuk negatif, netral, dan positif. "
-        "Aplikasi menghitung rata-rata tiap pilihan. Pilihan dengan rata-rata tertinggi menjadi hasilnya."
-        if gabungan
-        else "Model memberi skor untuk negatif, netral, dan positif. Pilihan dengan skor tertinggi menjadi hasilnya."
-    )
+    hasil = "".join(keputusan(i, rincian[:, i]) for i in range(2))
+    latihan = ""
+    pemilihan = "Label dengan skor tertinggi menjadi hasil untuk aspek itu."
+    if gabungan:
+        latihan = """<div class="catatan-model">Saat latihan, SupCon membantu ketiga model
+        mengenali pendapat yang sejenis. Misalnya, “paketnya telat” dan “sudah siang,
+        makanannya belum sampai” sama-sama menyampaikan keluhan.</div>"""
+        pemilihan = (
+            "Aplikasi merata-ratakan skor dari tiga model untuk setiap pilihan. "
+            "Label dengan rata-rata tertinggi menjadi hasil untuk aspek itu."
+        )
+
     st.html(f"""
-        <div class="alur">
-          <div class="langkah"><b>1 · Tweet yang kamu masukkan</b>{escape(teks)}</div>
-          <div class="panah">↓</div>
-          <div class="langkah"><b>2 · Teks dirapikan</b>{escape(bersih)}
-            <small>Tautan dan tanda baca dihapus. Singkatan seperti “gak” diubah menjadi “tidak”.</small>
+      <ol class="proses-tweet">
+        <li>
+          <h4>Aplikasi merapikan tweet</h4>
+          <p>Huruf diubah menjadi huruf kecil, tautan dan tanda baca dihapus. Beberapa singkatan juga dirapikan, misalnya “gak” menjadi “tidak”.</p>
+          <div class="sejajar">
+            <div class="kutipan"><small>Tweet asli</small>{escape(teks)}</div>
+            <div class="kutipan"><small>Setelah dirapikan</small>{escape(bersih)}</div>
           </div>
-          <div class="panah">↓</div>
-          <div class="pusat">3 · Satu tweet, dua pertanyaan</div>
-          <div class="keterangan">{penjelasan}</div>
-          <div class="garis"></div>
-          <div class="cabang">{cabang}</div>
-        </div>
+        </li>
+        <li>
+          <h4>Tweet yang sama dinilai dari dua sisi</h4>
+          <p>Aplikasi memasangkan tweet dengan dua topik. Masing-masing mendapat penilaian sendiri.</p>
+          <div class="sejajar">
+            <div class="topik"><div class="pict">{icon(0)}</div>
+              <div>Distribusi<small>Bagaimana pembagiannya?</small></div></div>
+            <div class="topik"><div class="pict food">{icon(1)}</div>
+              <div>Kualitas pangan<small>Bagaimana makanannya?</small></div></div>
+          </div>
+        </li>
+        <li>
+          <h4>Teks dipecah menjadi bagian kecil</h4>
+          <p>Aplikasi memecah tweet dan nama topik menjadi kata atau bagian kata. Setiap potongan punya kode angka yang dikenali IndoBERT. Misalnya, “mbg” bisa terbagi menjadi “mb” dan “g”.</p>
+          <div class="keping">{potongan_teks(tokenizer, bersih)}</div>
+        </li>
+        <li>
+          <h4>IndoBERT menilai makna kata dalam kalimat</h4>
+          <p>Model menghubungkan setiap kata dengan kata di sekitarnya dan topik yang dinilai. Misalnya, “tidak enak” punya arti berbeda dari “enak” meski keduanya memuat kata yang sama.</p>
+          {latihan}
+        </li>
+        <li>
+          <h4>Skor menentukan hasil tiap aspek</h4>
+          <p>Dari konteks tadi, model menilai seberapa cocok setiap pilihan, yaitu positif, netral, dan negatif. Aplikasi mengubah ketiga nilai itu menjadi persentase dengan total 100% sebelum pembulatan. {pemilihan}</p>
+          <div class="sejajar">{hasil}</div>
+        </li>
+      </ol>
     """)
     st.caption(
-        "Skor menunjukkan seberapa kuat model memilih suatu jawaban. Skor 90% tidak berarti 90% orang berpendapat sama."
+        "Skor menunjukkan seberapa kuat model memilih suatu label. Skor 90% tidak berarti 90% orang berpendapat sama."
     )
 
 
@@ -123,7 +194,7 @@ def panduan():
             </div>
           </div>""")
         st.caption(
-            "Ini contoh cara orang membaca kalimat. Hasil model bisa berbeda. Coba tombol Opini campuran di tab Satu tweet."
+            "Ini contoh cara orang membaca kalimat. Hasil model bisa berbeda. Ketik kalimat di atas di tab Satu tweet untuk mencobanya."
         )
         st.markdown("#### Apa yang dipelajari IndoBERT dan SupCon?")
         st.write(

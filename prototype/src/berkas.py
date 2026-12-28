@@ -6,6 +6,7 @@ from io import BytesIO
 import pandas as pd
 import streamlit as st
 
+from src.loading import indikator
 from src.model import ASPEK, LABEL, prediksi
 from src.tampilan import colors
 from src.teks import CONTOH, bersihkan_teks
@@ -63,13 +64,17 @@ def baca_csv(file):
 
 # Proses delapan tweet sekaligus untuk membatasi pemakaian memori.
 def analisis_csv(model, teks, bersih):
-    bar = st.progress(0)
+    bar = st.empty()
     hasil = []
-    for awal in range(0, len(teks), 8):
-        hasil.extend(prediksi(model, bersih[awal : awal + 8]))
-        bar.progress(len(hasil) / len(teks))
-    bar.empty()
-    tabel = buat_tabel(teks, hasil)
+    total = len(teks)
+    try:
+        for awal in range(0, total, 8):
+            indikator(bar, "Menganalisis CSV", f"{awal} dari {total} tweet selesai", awal, total)
+            hasil.extend(prediksi(model, bersih[awal : awal + 8]))
+        indikator(bar, "Menyiapkan hasil", f"{total} tweet selesai", total, total)
+        tabel = buat_tabel(teks, hasil)
+    finally:
+        bar.empty()
     jumlah = pd.crosstab(tabel.Aspek, tabel.Prediksi).reindex(columns=LABEL, fill_value=0)
     st.markdown("**Jumlah tweet menurut sentimen**")
     st.bar_chart(jumlah, color=colors, horizontal=True, stack=True, height=190)

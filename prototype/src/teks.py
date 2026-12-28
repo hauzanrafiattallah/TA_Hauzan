@@ -35,11 +35,17 @@ def bersihkan_teks(teks):
     return " ".join(normalisasi.get(kata, kata) for kata in token)
 
 
-# Contoh hanya mengisi kotak teks. Label dihitung saat aplikasi berjalan.
+# Contoh dari data uji v2. Nomor pasangan memudahkan penelusuran hasil asli.
+# Prediksi dihitung ulang saat pengguna memilih contoh.
 CONTOH = {
-    "Di luar kedua aspek": "Besok ada rapat orang tua untuk membahas anggaran MBG.",
-    "Distribusi saja": "Pembagian MBG di sekolah kami sangat tertib dan merata.",
-    "Makanan saja": "Lauk MBG hari ini sudah basi dan baunya menyengat.",
-    "Dua aspek": "Pembagian MBG tertib dan merata. Sayur dan buahnya juga segar!",
-    "Opini campuran": "MBG dibagikan tepat waktu, tapi lauknya sudah basi.",
+    # pair_007113 dan pair_007114
+    "Di luar kedua aspek": "MBG di Tangsel, Tujuh Sekolah Hasilkan Sampah Organik 50 Kilogram",
+    # pair_004939 dan pair_004940
+    "Distribusi saja": "Target MBG kali ini tepat sasaran.",
+    # pair_000723 dan pair_000724
+    "Makanan saja": "SDN di Malang Kembalikan Menu MBG Diduga Basi",
+    # pair_000425 dan pair_000426
+    "Dukungan": "Dukungan datang dari BEM Soloraya untuk program MBG. Fokus mereka jelas: bukan menyalahkan, tapi memastikan program makan bergizi ini benar-benar tepat sasaran dan aman bagi anak-anak Indonesia. 🍛✨",
+    # pair_002695 dan pair_002696
+    "Kritik": "Penrad Siagian Soroti Masalah Serius Program MBG: Dari Keracunan hingga Ketidaktepatan Sasaran",
 }
