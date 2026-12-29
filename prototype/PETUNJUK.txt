@@ -33,13 +33,14 @@ Folder models/indobert_baseline/ berisi bobot indobert_mbg.pt, pengaturan arsite
 config.json, tokenizer.json, tokenizer_config.json, dan metadata.json untuk verifikasi.
 Saat menyalin aplikasi ke laptop lain, sertakan folder models/ karena Git mengabaikannya.
 
-Memasang hasil notebook 05
+Memasang hasil notebook 06
 
-Gunakan notebook 05 versi tiga seed di Kaggle dengan GPU, internet dan CSV final v2.
+Gunakan notebook 06 versi tiga seed di Kaggle dengan GPU, internet dan CSV final v2.
 Notebook melatih tiga model pada alpha 0,7 tanpa scheduler. Unduh ZIP yang namanya
 diawali mbg_supcon_0p7_ensemble_. ZIP versi satu model tidak cocok untuk aplikasi ini.
 
-Ekstrak ZIP ke models/ dan pertahankan folder hasil. Lima berkas harus berdampingan.
+Folder aktif saat ini adalah models/IndoBERT + SupCon/. Aplikasi membaca kelima berkas
+hasil ekstraksi langsung dari folder ini. ZIP tidak diperlukan untuk menjalankan web.
 
     ensemble.json
     tokenizer.json
@@ -50,7 +51,7 @@ Ekstrak ZIP ke models/ dan pertahankan folder hasil. Lima berkas harus berdampin
 Muat ulang halaman. Gunakan Pilih model untuk beralih antara IndoBERT + SupCon dan
 IndoBERT Baseline. Tweet yang sudah dianalisis dihitung ulang. Untuk file CSV, tekan
 Analisis CSV lagi setelah memilih model.
-Aplikasi memilih paket terbaru menurut nama folder bertanggal. Jika belum ada paket,
+Jika ada beberapa paket, aplikasi memilih nama folder terakhir secara alfabetis. Jika belum ada paket,
 aplikasi memakai bobot lokal dari models/indobert_baseline/ dan menampilkan IndoBERT Baseline.
 Jika paket ditemukan tetapi rusak, periksa kembali lima berkas sebelum demo.
 

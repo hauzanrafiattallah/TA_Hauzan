@@ -96,7 +96,7 @@ def muat_supcon(folder):
         or cfg["max_length"] != 128
         or cfg["alpha"] != 0.7
     ):
-        raise ValueError("Gunakan paket tiga model dari notebook 05.")
+        raise ValueError("Gunakan paket tiga model dari notebook 06.")
     tok = folder / "tokenizer.json"
     periksa(tok, cfg["tokenizer_sha256"])
     anggota = []
