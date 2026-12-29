@@ -1,4 +1,4 @@
-"""Pemuatan lokal dan penggabungan prediksi RasaMBG."""
+"""Pemuatan model dan penggabungan prediksi RasaMBG."""
 
 import hashlib
 import json
@@ -11,7 +11,7 @@ from safetensors import safe_open
 from transformers import BertConfig, BertModel, PreTrainedTokenizerFast
 
 HOME = Path(__file__).resolve().parents[1]
-BASE = HOME / "models" / "indobert_baseline"
+BASELINE = "indobert_baseline"
 ASPEK = ["distribusi", "kualitas pangan"]
 LABEL = ["Negatif", "Netral", "Positif"]
 SEEDS = [42, 123, 2024]
@@ -35,24 +35,60 @@ def periksa(path, acuan):
 
 
 # Tawarkan paket SupCon terbaru lebih dulu, lalu model tunggal.
-def daftar_model():
+def cari_model(root):
+    baseline = root / BASELINE
     tersedia = {}
-    arsip = sorted((HOME / "models").rglob("ensemble.json"), key=lambda p: p.parent.name)
+    arsip = sorted(root.rglob("ensemble.json"), key=lambda p: p.parent.name)
     if arsip:
         tersedia["IndoBERT + SupCon"] = arsip[-1].parent
-    if (BASE / "indobert_mbg.pt").is_file():
-        tersedia["IndoBERT Baseline"] = BASE
+    if (baseline / "indobert_mbg.pt").is_file():
+        tersedia["IndoBERT Baseline"] = baseline
     return tersedia
+
+
+# Mengunduh hanya berkas inferensi dan memakai kembali salinan lokal antarsesi.
+@st.cache_resource(show_spinner=False)
+def unduh_model(repo):
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import HfHubHTTPError
+    from requests.exceptions import RequestException
+
+    try:
+        path = snapshot_download(
+            repo_id=repo,
+            token=st.secrets.get("HF_TOKEN") or False,
+            allow_patterns=["*.json", "*.safetensors", "indobert_baseline/indobert_mbg.pt",
+                            "models/indobert_baseline/indobert_mbg.pt"],
+            max_workers=1,
+        )
+    except (HfHubHTTPError, RequestException, OSError, ValueError) as exc:
+        raise RuntimeError(f"Unduhan model gagal ({type(exc).__name__}). Periksa HF_REPO_ID dan akses baca HF_TOKEN.") from exc
+    root = Path(path)
+    return root / "models" if (root / "models").is_dir() else root
+
+
+# Mengutamakan berkas lokal agar demo tetap berjalan tanpa internet.
+def daftar_model():
+    lokal = cari_model(HOME / "models")
+    if lokal:
+        return lokal
+    try:
+        repo = st.secrets.get("HF_REPO_ID")
+    except FileNotFoundError:
+        repo = None
+    if not repo:
+        raise FileNotFoundError("Model lokal tidak tersedia. Atur HF_REPO_ID di Streamlit Secrets.")
+    return cari_model(unduh_model(repo))
 
 
 # Periksa perubahan berkas hanya untuk model yang dipilih pengguna.
 def identitas_model(folder):
-    if folder != BASE:
+    if folder.name != BASELINE:
         files = [folder / "ensemble.json", folder / "tokenizer.json"]
         files += [folder / f"model_{s}.safetensors" for s in SEEDS]
     else:
         files = [
-            BASE / name
+            folder / name
             for name in ("indobert_mbg.pt", "metadata.json", "config.json", "tokenizer.json")
         ]
     return str(folder), tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in files)
@@ -73,16 +109,16 @@ def susun_model(config, state):
     return encoder, classifier
 
 
-# Pertahankan demo lokal selama hasil pelatihan SupCon belum tersedia.
-def model_lokal():
-    meta = BASE / "metadata.json"
+# Memuat baseline dari folder lokal atau cache Hugging Face.
+def model_baseline(folder):
+    meta = folder / "metadata.json"
     info = json.loads(meta.read_text())
-    path = BASE / "indobert_mbg.pt"
-    periksa(BASE / "tokenizer.json", info["tokenizer_sha256"])
+    path = folder / "indobert_mbg.pt"
+    periksa(folder / "tokenizer.json", info["tokenizer_sha256"])
     periksa(path, info["checkpoint_sha256"])
     data = torch.load(path, map_location="cpu", weights_only=True)
-    config = json.loads((BASE / "config.json").read_text())
-    return [susun_model(config, data["state_dict"])], BASE / "tokenizer.json"
+    config = json.loads((folder / "config.json").read_text())
+    return [susun_model(config, data["state_dict"])], folder / "tokenizer.json"
 
 
 # Jangan menggabungkan hasil jika ada model hilang, rusak, atau tertukar.
@@ -117,7 +153,7 @@ def muat_supcon(folder):
 @st.cache_resource(max_entries=1, show_spinner=False)
 def muat_bobot(folder, identitas):
     torch.set_num_threads(min(4, torch.get_num_threads()))
-    return model_lokal() if folder == BASE else muat_supcon(folder)
+    return model_baseline(folder) if folder.name == BASELINE else muat_supcon(folder)
 
 
 # Tokenizer mengubah pengaturan saat bekerja, jadi tiap sesi memakai salinan sendiri.
@@ -135,7 +171,7 @@ def muat_model(folder, identitas):
         mask_token="[MASK]",
     )
     # Gunakan pengaturan yang sudah diverifikasi pada saat ekspor di Kaggle.
-    cfg = {} if folder == BASE else json.loads((folder / "ensemble.json").read_text())
+    cfg = {} if folder.name == BASELINE else json.loads((folder / "ensemble.json").read_text())
     tokenizer.padding_side = cfg.get("padding_side", "right")
     tokenizer.truncation_side = cfg.get("truncation_side", "right")
     st.session_state.tokenizer_lokal = tokenizer

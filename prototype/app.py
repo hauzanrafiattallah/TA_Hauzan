@@ -101,7 +101,7 @@ def analisis_tweet(model, identitas):
         tampilkan_hasil(teks, bersih, sesi.hasil, tokenizer, sesi.petunjuk)
 
 
-# Muat model lokal sekali, lalu gunakan bersama untuk tweet dan CSV.
+# Muat model sekali, lalu gunakan bersama untuk tweet dan CSV.
 def main():
     st.set_page_config(page_title="RasaMBG · Analisis sentimen", page_icon="🍱", layout="wide")
     pembuka = awal()
@@ -112,7 +112,7 @@ def main():
     try:
         pilihan = daftar_model()
         if not pilihan:
-            raise FileNotFoundError("Folder models tidak berisi model.")
+            raise FileNotFoundError("Tidak menemukan ensemble.json atau indobert_baseline/indobert_mbg.pt di repositori model.")
         folder = kepala(pilihan)
         identitas = identitas_model(folder)
         if st.session_state.get("siap") not in (None, identitas):
@@ -120,7 +120,7 @@ def main():
         model = muat_model(folder, identitas)
         st.session_state.siap = identitas
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
-        print(f"Gagal memuat model: {exc}")
+        print(f"Gagal memuat model: {exc}", flush=True)
         st.error("Aplikasi belum bisa membaca tweet. Periksa kelengkapan berkas model.")
         return
 
