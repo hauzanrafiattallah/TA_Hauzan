@@ -2,6 +2,7 @@ import base64
 from html import escape
 
 import streamlit as st
+import streamlit.components.v1 as komponen
 
 from src.model import ASPEK, HOME, LABEL
 
@@ -82,6 +83,10 @@ def kepala(pilihan):
     gambar = base64.b64encode((aset / "bekal.svg").read_bytes()).decode()
     css = (aset / "style.css").read_text().replace("ART", gambar)
     st.html(f"<style>{css}</style>")
+    # Popover Streamlit berada di luar area gulir. Tutup saat halaman bergeser.
+    with st.container(key="perilaku_menu"):
+        skrip = (aset / "menu.js").read_text()
+        komponen.html(f"<script>{skrip}</script>", height=0)
     with st.container(key="navigasi"):
         merek, pemilih = st.columns([2, 1], vertical_alignment="center")
         merek.html(
