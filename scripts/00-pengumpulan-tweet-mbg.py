@@ -2,6 +2,7 @@
 
 Periode dan kata kunci mengikuti naskah. API, susunan kueri, serta batas kandidat
 per bulan adalah pilihan implementasi ulang. Hasil pencarian dapat berubah.
+Teks tweet disimpan apa adanya. Duplikat diperiksa berdasarkan ID atau teks identik.
 Dokumentasi https://docs.x.com/x-api/posts/search-all-posts
 
 1. Siapkan X_BEARER_TOKEN dengan akses pencarian arsip X.
@@ -13,10 +14,8 @@ Dokumentasi https://docs.x.com/x-api/posts/search-all-posts
 
 import argparse
 import csv
-import hashlib
 import json
 import os
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
@@ -30,7 +29,7 @@ UTAMA = '(MBG OR "makan bergizi gratis")'
 PENDUKUNG = "(makanan OR menu OR distribusi OR penyaluran)"
 # Sertakan ungkapan yang lebih pendek hanya bila ada kata pendukung.
 KUERI = f'({UTAMA} OR ("makan gratis" {PENDUKUNG})) lang:id -is:retweet'
-KOLOM = ["id", "tweet_group_id", "tweet_id", "created_at", "raw_text", "clean_text"]
+KOLOM = ["id", "tweet_id", "created_at", "raw_text"]
 KEPUTUSAN = {"simpan", "akun_pemerintah", "spam", "duplikat", "tidak_relevan"}
 
 
@@ -86,8 +85,8 @@ def ambil(batas):
                 akun = {u["id"]: u["username"] for u in data.get("includes", {}).get("users", [])}
                 for tweet in data.get("data", []):
                     identitas = str(tweet["id"])
-                    isi = (tweet.get("note_tweet", {}).get("text") or tweet["text"]).strip()
-                    if not isi or isi in teks or identitas in ids:
+                    isi = tweet.get("note_tweet", {}).get("text") or tweet["text"]
+                    if not isi or isi.isspace() or isi in teks or identitas in ids:
                         continue
                     ids.add(identitas)
                     teks.add(isi)
@@ -103,50 +102,6 @@ def ambil(batas):
                 parameter["next_token"] = lanjut
             print(f"{awal[:7]} UTC — {jumlah} kandidat")
     print(f"Total {len(ids)} tweet unik sebelum pemeriksaan manual.")
-
-
-# Gunakan aturan normalisasi yang sama dengan notebook preprocessing proyek.
-normalisasi = {
-    "yg": "yang",
-    "ga": "tidak",
-    "gak": "tidak",
-    "gk": "tidak",
-    "nggak": "tidak",
-    "tdk": "tidak",
-    "tak": "tidak",
-    "aja": "saja",
-    "utk": "untuk",
-    "tp": "tapi",
-    "dr": "dari",
-    "bgt": "banget",
-    "krn": "karena",
-    "dgn": "dengan",
-    "duit": "uang",
-    "jd": "jadi",
-    "pake": "pakai",
-    "blm": "belum",
-    "org": "orang",
-    "dlm": "dalam",
-    "jgn": "jangan",
-    "sm": "sama",
-    "bkn": "bukan",
-}
-
-
-# Bersihkan satu tweet dan ganti bentuk informal pada tingkat token.
-def bersihkan_teks(teks):
-    teks = re.sub(r"https?://\S+", " ", teks.lower())
-    teks = teks.encode("ascii", errors="ignore").decode("ascii").replace("#", "")
-    token = re.findall("[a-z0-9]+", teks)
-    return " ".join(normalisasi.get(kata, kata) for kata in token)
-
-
-# Bentuk ID kelompok dengan pola yang dipakai di CSV lokal.
-def kelompok(identitas, isi):
-    dasar = identitas or isi
-    awalan = "tweet_id" if identitas else "raw_text"
-    sidik = hashlib.md5(dasar.encode("utf-8"), usedforsecurity=False).hexdigest()[:16]
-    return f"{awalan}_{sidik}"
 
 
 # Ekspor hanya tweet yang lolos pemeriksaan tanpa mengubah data acuan.
@@ -165,23 +120,14 @@ def ekspor(sumber):
             if keputusan != "simpan":
                 continue
             identitas = baris["tweet_id"].strip()
-            isi = baris["raw_text"].strip()
+            isi = baris["raw_text"]
             if identitas and not identitas.isdigit():
                 raise SystemExit(f"Periksa format ID pada baris {baca.line_num}.")
-            if not isi or isi in teks or (identitas and identitas in ids):
+            if not isi or isi.isspace() or isi in teks or (identitas and identitas in ids):
                 continue
             ids.add(identitas)
             teks.add(isi)
-            hasil.append(
-                [
-                    len(hasil),
-                    kelompok(identitas, isi),
-                    identitas,
-                    baris["created_at"],
-                    isi,
-                    bersihkan_teks(isi),
-                ]
-            )
+            hasil.append([len(hasil), identitas, baris["created_at"], isi])
     if not hasil:
         raise SystemExit("Belum ada tweet yang lolos pemeriksaan.")
     OUTPUT.mkdir(parents=True, exist_ok=True)
