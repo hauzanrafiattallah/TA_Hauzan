@@ -1,18 +1,22 @@
-"""Baca dan unduh hasil analisis CSV."""
+"""Baca Excel atau CSV dan unduh hasil analisis dalam format Excel."""
 
 import csv
 from io import BytesIO
+from zipfile import BadZipFile, ZipFile
+from xml.etree.ElementTree import ParseError
 
 import pandas as pd
 import streamlit as st
 
 from src.loading import indikator
-from src.model import ASPEK, LABEL, prediksi
+from src.model import ASPEK, HOME, LABEL, prediksi
 from src.tampilan import colors
-from src.teks import CONTOH, bersihkan_teks
+from src.teks import bersihkan_teks
+
+MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
-# Hindari teks yang dibaca sebagai rumus saat CSV dibuka di Excel.
+# Hindari teks yang dibaca sebagai rumus saat hasil dibuka di Excel.
 def aman(teks):
     if teks.lstrip().startswith(("=", "+", "-", "@")):
         return "'" + teks
@@ -38,12 +42,13 @@ def buat_tabel(teks, hasil):
 
 # Simpan skor asli untuk pengguna yang ingin memeriksa hasilnya.
 def unduh(frame, key):
-    data = frame.to_csv(index=False, quoting=csv.QUOTE_ALL).encode("utf-8-sig")
+    data = BytesIO()
+    frame.to_excel(data, index=False, engine="openpyxl", sheet_name="Hasil MBG")
     st.download_button(
-        "Unduh hasil CSV",
-        data,
-        "hasil_mbg.csv",
-        "text/csv",
+        "Unduh hasil Excel (.xlsx)",
+        data.getvalue(),
+        "hasil_mbg.xlsx",
+        MIME_XLSX,
         icon=":material/download:",
         on_click="ignore",
         key=key,
@@ -51,25 +56,32 @@ def unduh(frame, key):
 
 
 # Batasi jumlah tweet agar aplikasi tetap nyaman digunakan di laptop.
-def baca_csv(file):
+def baca_berkas(file):
     if file.size > 2_000_000:
         raise ValueError("Ukuran file melebihi 2 MB.")
     isi = file.getvalue()
-    pemisah = ";" if b";" in isi.split(b"\n")[0] else ","
-    df = pd.read_csv(BytesIO(isi), dtype=str, keep_default_na=False, nrows=501, sep=pemisah)
+    opsi = dict(dtype=str, keep_default_na=False, nrows=501)
+    if file.name.lower().endswith(".xlsx"):
+        with ZipFile(BytesIO(isi)) as arsip:
+            if sum(item.file_size for item in arsip.infolist()) > 32_000_000:
+                raise ValueError("Isi Excel terlalu besar.")
+        df = pd.read_excel(BytesIO(isi), engine="openpyxl", **opsi)
+    else:
+        pemisah = ";" if b";" in isi.split(b"\n")[0] else ","
+        df = pd.read_csv(BytesIO(isi), sep=pemisah, **opsi)
     if not 0 < len(df) <= 500:
         raise ValueError("Gunakan 1 sampai 500 baris.")
     return df
 
 
 # Proses delapan tweet sekaligus untuk membatasi pemakaian memori.
-def analisis_csv(model, teks, bersih):
+def analisis_berkas(model, teks, bersih):
     bar = st.empty()
     hasil = []
     total = len(teks)
     try:
         for awal in range(0, total, 8):
-            indikator(bar, "Menganalisis CSV", f"{awal} dari {total} tweet selesai", awal, total)
+            indikator(bar, "Menganalisis tweet", f"{awal} dari {total} tweet selesai", awal, total)
             hasil.extend(prediksi(model, bersih[awal : awal + 8]))
         indikator(bar, "Menyiapkan hasil", f"{total} tweet selesai", total, total)
         tabel = buat_tabel(teks, hasil)
@@ -85,26 +97,27 @@ def analisis_csv(model, teks, bersih):
 
 
 # Terima file dan minta pengguna memilih kolom yang berisi tweet.
-def halaman_csv(model):
+def halaman_berkas(model):
     st.subheader("Baca beberapa tweet sekaligus")
     st.write(
-        "Siapkan satu tweet per baris. Coba file contoh dulu untuk melihat formatnya. Maksimal 500 tweet dan 2 MB."
+        "Siapkan satu tweet per baris dengan nama kolom di baris pertama. "
+        "Untuk Excel, gunakan lembar pertama. Maksimal 500 tweet dan 2 MB."
     )
-    contoh = pd.DataFrame({"raw_text": list(CONTOH.values())})
     st.download_button(
-        "Unduh contoh CSV",
-        contoh.to_csv(index=False).encode("utf-8-sig"),
-        "contoh_mbg.csv",
-        "text/csv",
+        "Unduh contoh Excel (.xlsx)",
+        (HOME / "data" / "contoh_mbg.xlsx").read_bytes(),
+        "contoh_mbg.xlsx",
+        MIME_XLSX,
         on_click="ignore",
     )
-    file = st.file_uploader("Pilih file CSV", type=["csv"])
+    st.caption("Contoh dipilih dari data uji untuk demonstrasi. Gunakan data uji lengkap untuk menilai akurasi.")
+    file = st.file_uploader("Pilih file Excel atau CSV", type=["xlsx", "csv"])
     if not file:
         return
     try:
-        df = baca_csv(file)
-    except (ValueError, csv.Error):
-        st.error("Gunakan CSV UTF-8 berisi 1–500 tweet dengan ukuran maksimal 2 MB.")
+        df = baca_berkas(file)
+    except (ValueError, csv.Error, BadZipFile, KeyError, OSError, ParseError, RuntimeError):
+        st.error("Gunakan Excel (.xlsx) atau CSV UTF-8 berisi 1–500 tweet dengan ukuran maksimal 2 MB.")
         return
     awal = list(df.columns).index("raw_text") if "raw_text" in df else 0
     kolom = st.selectbox("Kolom berisi tweet", df.columns, index=awal)
@@ -119,5 +132,5 @@ def halaman_csv(model):
     st.caption(
         f"{len(teks)} tweet · {2 * len(teks)} hasil. Tweet yang terlalu panjang dapat terpotong."
     )
-    if st.button("Analisis CSV", type="primary"):
-        analisis_csv(model, teks, bersih)
+    if st.button("Analisis file", type="primary"):
+        analisis_berkas(model, teks, bersih)

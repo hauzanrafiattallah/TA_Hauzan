@@ -77,7 +77,7 @@ def analisis_tweet(model, identitas):
 
     # Simpan hasil hanya untuk teks dan bobot yang sama.
     sesi = st.session_state
-    identitas = (identitas, "frasa-kontekstual")
+    identitas = (identitas, "sorotan-polaritas")
     if kirim or (
         sesi.get("sumber_hasil", (None,))[0] == teks and sesi.sumber_hasil != (teks, identitas)
     ):
@@ -101,11 +101,11 @@ def analisis_tweet(model, identitas):
         tampilkan_hasil(teks, bersih, sesi.hasil, tokenizer, sesi.petunjuk)
 
 
-# Muat model sekali, lalu gunakan bersama untuk tweet dan CSV.
+# Muat model sekali, lalu gunakan bersama untuk tweet dan unggahan.
 def main():
     st.set_page_config(page_title="RasaMBG · Analisis sentimen", page_icon="🍱", layout="wide")
     pembuka = awal()
-    from src.berkas import halaman_csv
+    from src.berkas import halaman_berkas
     from src.model import daftar_model, identitas_model, muat_model
     from src.tampilan import kepala, panduan
 
@@ -127,11 +127,11 @@ def main():
     finally:
         pembuka.empty()
 
-    tunggal, kumpulan, bantuan = st.tabs(["Satu tweet", "File CSV", "Cara kerja"])
+    tunggal, kumpulan, bantuan = st.tabs(["Satu tweet", "Excel atau CSV", "Cara kerja"])
     with tunggal:
         analisis_tweet(model, identitas)
     with kumpulan, st.container(key="bulk"):
-        halaman_csv(model)
+        halaman_berkas(model)
     with bantuan:
         panduan()
 

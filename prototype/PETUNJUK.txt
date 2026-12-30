@@ -16,11 +16,30 @@ Mulai dari main() di app.py. Berikut urutan yang bisa diikuti saat menjelaskan d
 4. app.py — analisis_tweet() memanggil skor_per_model() di src/model.py.
    Teks dipasangkan dengan distribusi dan kualitas pangan. Untuk tiap aspek,
    tampilkan_hasil() menghitung rata-rata tiap kelas dari tiga model. Kelas dengan
-   rata-rata tertinggi menjadi hasilnya. CSV menggunakan prediksi() dengan cara yang sama.
+   rata-rata tertinggi menjadi hasilnya. Analisis file menggunakan prediksi() dengan cara yang sama.
 5. app.py — tampilkan_hasil() memanggil kartu() dan diagram() di src/tampilan.py.
-   Warna dan tata letak ada di assets/style.css. Alur CSV ada di src/berkas.py.
+   Warna dan tata letak ada di assets/style.css. Alur unggahan ada di src/berkas.py.
 
 Saat demo
+
+Di tab Excel atau CSV, unduh contoh_mbg.xlsx dari prototype/data/ dan unggah kembali.
+Pilih kolom komentar, lalu tekan Analisis file. Sepuluh tweet berasal dari split
+uji v2. Tautan telah dihapus. Berikut urutan pasangan dan label konsensus.
+
+Pasangan               Distribusi    Kualitas pangan
+pair_004939–004940     Positif       Netral
+pair_000723–000724     Netral        Negatif
+pair_000119–000120     Netral        Positif
+pair_002695–002696     Negatif       Negatif
+pair_007113–007114     Netral        Netral
+pair_000125–000126     Netral        Negatif
+pair_000127–000128     Netral        Positif
+pair_000425–000426     Positif       Positif
+pair_000973–000974     Netral        Netral
+pair_001401–001402     Positif       Positif
+
+Hasil satu tweet dan unggahan Excel atau CSV dapat diunduh sebagai hasil_mbg.xlsx.
+Setiap tweet menghasilkan dua baris, satu untuk tiap aspek.
 
 Pilih Di luar kedua aspek, lalu Distribusi saja. Perhatikan arti Netral pada masing-masing
 hasil. Coba Dukungan dan Kritik untuk menunjukkan dua aspek dalam satu tweet.
@@ -49,8 +68,8 @@ hasil ekstraksi langsung dari folder ini. ZIP tidak diperlukan untuk menjalankan
     model_2024.safetensors
 
 Muat ulang halaman. Gunakan Pilih model untuk beralih antara IndoBERT + SupCon dan
-IndoBERT Baseline. Tweet yang sudah dianalisis dihitung ulang. Untuk file CSV, tekan
-Analisis CSV lagi setelah memilih model.
+IndoBERT Baseline. Tweet yang sudah dianalisis dihitung ulang. Untuk unggahan, tekan
+Analisis file lagi setelah memilih model.
 Jika ada beberapa paket, aplikasi memilih nama folder terakhir secara alfabetis. Jika belum ada paket,
 aplikasi memakai bobot lokal dari models/indobert_baseline/ dan menampilkan IndoBERT Baseline.
 Jika paket ditemukan tetapi rusak, periksa kembali lima berkas sebelum demo.
@@ -67,11 +86,13 @@ python3.11 -m venv ~/.venvs/mbg-sidang
 ~/.venvs/mbg-sidang/bin/python -m pip install -r requirements.txt
 ./Buka-RasaMBG.command
 
-Penjelasan frasa pada kartu hasil
+Uji penghapusan kata pada kartu hasil
 
-src/penjelasan.py memilih hingga lima frasa per aspek dari daftar manual dan menguji
-ulang teks tanpa satu frasa setiap kali. Kartu menyorot frasa yang sesuai dengan aspek dan arah
-prediksi jika penghapusannya menurunkan skor paling banyak, minimal lima poin persentase.
-Label netral dan kata umum seperti bergizi tidak diberi sorotan. Uji ini dilewati untuk teks yang terpotong. Ini mengukur
-perubahan skor, bukan alasan pasti model. Prediksi utama tetap memakai teks lengkap
-sesuai batas masukan model. Pengujian tambahan hanya berlaku untuk satu tweet.
+Untuk satu tweet, src/penjelasan.py menghapus satu kata atau dua kata berurutan
+pada setiap posisi teks bersih tanpa kamus sentimen. Setiap uji menyisakan
+minimal satu kata. Model yang dipilih menilai ulang tiap variasi untuk kedua aspek.
+Kartu Positif dan Negatif menyorot bagian yang penghapusannya paling menurunkan
+probabilitas kelas awal jika penurunannya terlihat pada dua angka desimal.
+Kartu Netral tidak menyorot kata. Uji dilewati jika teks dan aspek melebihi
+128 token. Penghapusan bisa mengubah makna sehingga hasil hanya menunjukkan
+kepekaan prediksi. Prediksi utama tetap memakai teks lengkap setelah pembersihan.

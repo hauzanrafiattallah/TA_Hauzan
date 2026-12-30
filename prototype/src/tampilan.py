@@ -32,7 +32,7 @@ def catatan_skor(utama, petunjuk):
     if sentimen == "netral":
         return "Model tidak menemukan pujian atau keluhan yang jelas untuk aspek ini."
     if petunjuk:
-        frasa = escape(petunjuk[0])
+        frasa = escape(petunjuk)
         return f"Dalam tweet ini, <mark>“{frasa}”</mark> mendukung prediksi {sentimen}."
     return f"Model menilai sentimen terhadap aspek ini {sentimen}."
 
