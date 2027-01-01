@@ -1,34 +1,27 @@
-"""Rekonstruksi pengumpulan tweet MBG berdasarkan metode dalam naskah TA.
+"""Pengumpulan tweet MBG tahun 2025 dengan Playwright dan Chromium.
 
-Periode dan kata kunci mengikuti naskah. API, susunan kueri, serta batas kandidat
-per bulan adalah pilihan implementasi ulang. Hasil pencarian dapat berubah.
-Teks tweet disimpan apa adanya. Duplikat diperiksa berdasarkan ID atau teks identik.
-Dokumentasi https://docs.x.com/x-api/posts/search-all-posts
-
-1. Siapkan X_BEARER_TOKEN dengan akses pencarian arsip X.
-2. Jalankan dengan argumen ambil untuk menyimpan kandidat di output/pengumpulan_mbg.
-3. Periksa teks dan akun. Isi kolom keputusan dengan simpan, akun_pemerintah,
-   spam, duplikat, atau tidak_relevan. Pertahankan ID sebagai teks.
-4. Jalankan dengan argumen ekspor dan lokasi CSV yang sudah diperiksa.
+1. Pasang Playwright dengan python3 -m pip install playwright.
+2. Pasang browser dengan python3 -m playwright install chromium.
+3. Jalankan skrip dengan argumen ambil, lalu masuk ke X di jendela Chromium.
+4. Periksa kandidat di output/pengumpulan_mbg. Isi kolom keputusan dengan simpan,
+   akun_pemerintah, spam, duplikat, atau tidak_relevan. Pertahankan ID sebagai teks.
+5. Jalankan skrip dengan argumen ekspor dan lokasi CSV yang sudah diperiksa.
 """
 
 import argparse
 import csv
-import json
-import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.error import HTTPError
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.parse import urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "output" / "pengumpulan_mbg"
-API = "https://api.x.com/2/tweets/search/all"
+PENCARIAN = "https://x.com/search"
 UTAMA = '(MBG OR "makan bergizi gratis")'
 PENDUKUNG = "(makanan OR menu OR distribusi OR penyaluran)"
 # Sertakan ungkapan yang lebih pendek hanya bila ada kata pendukung.
-KUERI = f'({UTAMA} OR ("makan gratis" {PENDUKUNG})) lang:id -is:retweet'
+KUERI = f'({UTAMA} OR ("makan gratis" {PENDUKUNG})) lang:id -filter:retweets'
 KOLOM = ["id", "tweet_id", "created_at", "raw_text"]
 KEPUTUSAN = {"simpan", "akun_pemerintah", "spam", "duplikat", "tidak_relevan"}
 
@@ -38,69 +31,102 @@ def periode():
     for bulan in range(1, 13):
         awal = datetime(2025, bulan, 1, tzinfo=timezone.utc)
         akhir = datetime(2025 + bulan // 12, bulan % 12 + 1, 1, tzinfo=timezone.utc)
-        yield awal.strftime("%Y-%m-%dT%H:%M:%SZ"), akhir.strftime("%Y-%m-%dT%H:%M:%SZ")
+        yield awal.date().isoformat(), akhir.date().isoformat()
 
 
-# Ambil satu halaman beserta nama akun untuk pemeriksaan sumber.
-def halaman(token, parameter):
-    permintaan = Request(
-        f"{API}?{urlencode(parameter)}", headers={"Authorization": f"Bearer {token}"}
-    )
-    try:
-        with urlopen(permintaan, timeout=60) as respons:
-            data = json.load(respons)
-    except HTTPError as exc:
-        raise SystemExit(f"X API mengembalikan HTTP {exc.code}. Periksa akses dan kuota.") from exc
-    if data.get("errors"):
-        raise SystemExit(f"Pencarian tidak lengkap. Periksa respons X API: {data['errors']}")
-    return data
+# Batasi hasil pada tweet berbahasa Indonesia dalam satu bulan kalender.
+def url_bulan(awal, akhir):
+    kueri = f"{KUERI} since:{awal} until:{akhir}"
+    return PENCARIAN + "?" + urlencode({"q": kueri, "src": "typed_query", "f": "live"})
 
 
-# Tulis kandidat per halaman tanpa menyimpan salinan ID atau teks yang sama.
+# Baca satu tampilan sekaligus sebelum X mengganti elemen saat halaman digulir.
+def baca_tampilan(page):
+    return page.locator('article[data-testid="tweet"]').evaluate_all("""
+        cards => cards.map(card => {
+            const time = card.querySelector('time[datetime]');
+            const text = card.querySelector('[data-testid="tweetText"]');
+            if (!time || !text || text.closest('[data-testid="quoteTweet"]')) return null;
+            const link = time.closest('a[href]')?.href;
+            if (!link) return null;
+            const copy = text.cloneNode(true);
+            copy.querySelectorAll('img[alt]').forEach(img => img.replaceWith(img.alt));
+            copy.querySelectorAll('br').forEach(br => br.replaceWith('\\n'));
+            return [link, time.dateTime, copy.textContent];
+        }).filter(Boolean)
+    """)
+
+
+# Gulir sampai batas tercapai atau beberapa tampilan berturut-turut tidak menambah ID.
+def kumpulkan_bulan(page, awal, akhir, batas, tulis, ids, teks):
+    page.goto(url_bulan(awal, akhir), wait_until="domcontentloaded")
+    kartu = 'article[data-testid="tweet"]'
+    kosong = '[data-testid="emptyState"]'
+    page.locator(f"{kartu}, {kosong}").first.wait_for(timeout=30000)
+    if not page.locator(kartu).count():
+        pesan = page.locator(kosong).first.inner_text()
+        if not re.search(r"no results|tidak ada hasil|hasil tidak ditemukan", pesan, re.I):
+            raise SystemExit(f"Periksa halaman pencarian X untuk {awal[:7]}: {pesan[:150]}")
+        return 0
+
+    jumlah = stagnan = 0
+    terlihat = set()
+    while stagnan < 5:
+        sebelum = len(terlihat)
+        for link, waktu, isi in baca_tampilan(page):
+            cocok = re.fullmatch(r"/(\w+)/status/(\d+)/?", urlsplit(link).path)
+            if not cocok or not awal <= waktu[:10] < akhir or not isi.strip():
+                continue
+            akun, identitas = cocok.groups()
+            terlihat.add(identitas)
+            if identitas in ids or isi in teks:
+                continue
+            tulis.writerow([identitas, waktu, akun, isi, ""])
+            ids.add(identitas)
+            teks.add(isi)
+            jumlah += 1
+            if jumlah >= batas:
+                return jumlah
+        stagnan = stagnan + 1 if len(terlihat) == sebelum else 0
+        if stagnan < 5:
+            page.mouse.wheel(0, 600)
+            page.wait_for_timeout(1800)
+    if not terlihat:
+        raise SystemExit(f"Teks atau tautan tweet {awal[:7]} tidak terbaca. Periksa tampilan X.")
+    print("Tidak ada ID baru setelah lima guliran. Hasil bulan ini mungkin belum lengkap.")
+    return jumlah
+
+
+# Gunakan sesi sementara agar kata sandi dan cookie tidak disimpan dalam proyek.
 def ambil(batas):
-    token = os.getenv("X_BEARER_TOKEN")
-    if not token:
-        raise SystemExit("X_BEARER_TOKEN belum diatur.")
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    try:
+        from playwright.sync_api import Error, sync_playwright
+    except ImportError:
+        raise SystemExit("Pasang Playwright dengan python3 -m pip install playwright.") from None
+
     waktu = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     tujuan = OUTPUT / f"kandidat_{waktu}.csv"
-    print(f"Lokasi kandidat: {tujuan}")
     ids, teks = set(), set()
-    with tujuan.open("x", encoding="utf-8", newline="") as f:
-        tulis = csv.writer(f)
-        tulis.writerow(["tweet_id", "created_at", "akun", "raw_text", "keputusan"])
-        for awal, akhir in periode():
-            parameter = {
-                "query": KUERI,
-                "start_time": awal,
-                "end_time": akhir,
-                "tweet.fields": "created_at,author_id,note_tweet",
-                "expansions": "author_id",
-                "user.fields": "username",
-                "max_results": 100,
-            }
-            jumlah = 0
-            while jumlah < batas:
-                data = halaman(token, parameter)
-                akun = {u["id"]: u["username"] for u in data.get("includes", {}).get("users", [])}
-                for tweet in data.get("data", []):
-                    identitas = str(tweet["id"])
-                    isi = tweet.get("note_tweet", {}).get("text") or tweet["text"]
-                    if not isi or isi.isspace() or isi in teks or identitas in ids:
-                        continue
-                    ids.add(identitas)
-                    teks.add(isi)
-                    nama = akun.get(tweet.get("author_id"), "")
-                    tulis.writerow([identitas, tweet["created_at"], nama, isi, ""])
-                    jumlah += 1
-                    if jumlah == batas:
-                        break
-                f.flush()
-                lanjut = data.get("meta", {}).get("next_token")
-                if not lanjut or lanjut == parameter.get("next_token"):
-                    break
-                parameter["next_token"] = lanjut
-            print(f"{awal[:7]} UTC — {jumlah} kandidat")
+    try:
+        with sync_playwright() as pw:
+            if not Path(pw.chromium.executable_path).is_file():
+                raise SystemExit("Jalankan python3 -m playwright install chromium terlebih dahulu.")
+            browser = pw.chromium.launch(headless=False)
+            page = browser.new_page(timezone_id="UTC", viewport={"width": 1280, "height": 960})
+            page.goto("https://x.com/i/flow/login", wait_until="domcontentloaded")
+            input("Masuk ke X di Chromium. Setelah beranda terbuka, tekan Enter di terminal. ")
+            OUTPUT.mkdir(parents=True, exist_ok=True)
+            print(f"Lokasi kandidat: {tujuan}")
+            with tujuan.open("x", encoding="utf-8", newline="") as f:
+                tulis = csv.writer(f)
+                tulis.writerow(["tweet_id", "created_at", "akun", "raw_text", "keputusan"])
+                for awal, akhir in periode():
+                    jumlah = kumpulkan_bulan(page, awal, akhir, batas, tulis, ids, teks)
+                    f.flush()
+                    print(f"{awal[:7]} UTC — {jumlah} kandidat")
+            browser.close()
+    except Error as exc:
+        raise SystemExit(f"Pencarian terhenti. Periksa sesi X dan tampilan halaman. {exc}") from None
     print(f"Total {len(ids)} tweet unik sebelum pemeriksaan manual.")
 
 
@@ -139,7 +165,7 @@ def ekspor(sumber):
     print(f"{len(hasil)} tweet lolos pemeriksaan. Hasil tersimpan di {tujuan}.")
 
 
-# Pisahkan akses API dari ekspor agar pemeriksaan CSV dapat dilakukan secara lokal.
+# Pisahkan pengambilan lewat browser dari ekspor agar pemeriksaan CSV dapat dilakukan secara lokal.
 def main():
     parser = argparse.ArgumentParser(description="Pengumpulan tweet MBG tahun 2025")
     tahap = parser.add_subparsers(dest="tahap", required=True)
